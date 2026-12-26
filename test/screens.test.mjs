@@ -13,7 +13,7 @@ import { closeSheets, openCard, openStuck } from "../js/sheets.js";
 import { readRoute, to } from "../js/route.js";
 import { T } from "../js/texts.js";
 import { glideBy } from "../js/ui.js";
-import { ARABIC_VOICE, has, JAPANESE_VOICE, memory, openPage, pretendApp, says, tag } from "./page.mjs";
+import { ARABIC_VOICE, GOOGLE_VOICE, has, JAPANESE_VOICE, memory, openPage, pretendApp, says, tag } from "./page.mjs";
 
 beforeEach(openPage);
 
@@ -193,6 +193,27 @@ test("the sound check lists only the voices of the language, and turns the sound
   assert.equal(app.speech.read[0].text, arabic.voice.sample);
   turn.choose();
   assert.equal(app.sound.about(arabic).why, "");
+});
+
+test("where Google's voice reads, the app says so: next to the lines, in the sound check, and when it fails", () => {
+  const app = pretendApp({ voices: [GOOGLE_VOICE] });
+  let node = openScene(app, japanese);
+  assert.equal(node.one(has("sound-note")).textContent, "The Google voice reads the lines, over the internet. Sound check");
+  linesOn(node)[0].one(has("listen")).click();
+  app.speech.read[0].onerror({ error: "network" });
+  assert.match(linesOn(node)[0].one(has("problem")).textContent, /needs the internet/);
+
+  node = app.show(sound, { language: japanese });
+  assert.match(node.one(has("intro")).textContent, /is sent to Google/);
+  assert.ok(!node.textContent.includes(japanese.voice.note), "not: nothing is sent anywhere");
+  app.speech.arrive([JAPANESE_VOICE, GOOGLE_VOICE]);
+  assert.equal(node.one(has("intro")).textContent, japanese.voice.note, "right away, when the device gets its own");
+});
+
+test("without a Japanese voice the sound check points to Chrome, and for Arabic it does not", () => {
+  const app = pretendApp({ voices: [{ ...GOOGLE_VOICE, lang: "fr-FR" }] });
+  assert.match(app.show(sound, { language: japanese }).textContent, /phone or computer.*open this page in Chrome/);
+  assert.ok(!app.show(sound, { language: arabic }).textContent.includes("Chrome"));
 });
 
 test("the sound check says what to do when there is no voice", () => {

@@ -60,6 +60,22 @@ test("a voice picked for one language does not count for the other", () => {
 
 test("a voice that would send the words over the internet is not used", () => {
   assert.deepEqual(voicesFor([voice("ja-JP", { localService: false })], japanese), []);
+  assert.deepEqual(voicesFor([voice("ja-JP", { name: "Microsoft Nanami Online", localService: false })], japanese), []);
+});
+
+test("Google's voice reads Japanese on a device without its own voice, never Arabic, and never next to an own one", () => {
+  const google = voice("ja-JP", { name: "Google 日本語", voiceURI: "Google 日本語", localService: false });
+  const { sound, speech } = start([ENGLISH_VOICE, google]);
+  const { voice: found, why, online } = sound.about(japanese);
+  assert.deepEqual([found, why, online], [google, "", true]);
+  assert.equal(sound.line(japanese, welcome.both), true);
+  assert.equal(speech.read[0].voice, google);
+
+  assert.deepEqual(voicesFor([google, JAPANESE_VOICE], japanese), [JAPANESE_VOICE]);
+  assert.equal(start([google, JAPANESE_VOICE]).sound.about(japanese).online, false);
+  const arab = voice("ar-SA", { name: "Google العربية", localService: false });
+  assert.deepEqual(voicesFor([arab, google], arabic), []);
+  assert.deepEqual(voicesFor([google], { ...japanese, voice: { ...japanese.voice, google: false } }), []);
 });
 
 test("the ways phones write a language are all understood", () => {

@@ -1,8 +1,10 @@
-// The voices of the phone. They read a line aloud, and nothing is sent anywhere for it.
+// The voices of the phone or the computer. They read a line aloud.
 //
 // Two rules stand above everything here:
 //   A voice of another language never reads a line.
-//   A voice that sends the words to a company over the internet is not used.
+//   A voice that sends the words to a company over the internet is not used, with one exception: the
+//   voice of Google in Chrome, for a language that allows it, on a device without a voice of its own.
+//   The app says so wherever that voice can be heard.
 
 import { spokenOf } from "./line.js";
 
@@ -22,16 +24,19 @@ function languageOf(voice) {
   }
 }
 const speaks = (voice, language) => languageOf(voice).split("-")[0] === language.lang;
+const online = (voice) => voice?.localService === false;
+const ofGoogle = (voice) => /^Google /.test(voice.name ?? "");
 
 // The voices that may read this language, the best ones first.
 export function voicesFor(all, language) {
-  const { prefer } = language.voice;
+  const { prefer, google } = language.voice;
   const rank = (voice) => {
     const place = prefer.indexOf(languageOf(voice));
     return place < 0 ? prefer.length : place;
   };
-  return all
-    .filter((voice) => speaks(voice, language) && voice.localService !== false)
+  const able = all.filter((voice) => speaks(voice, language));
+  const own = able.filter((voice) => !online(voice));
+  return (own.length || !google ? own : able.filter(ofGoogle))
     .sort((a, b) => rank(a) - rank(b) || Number(Boolean(b.default)) - Number(Boolean(a.default)));
 }
 
@@ -71,7 +76,8 @@ export function createSound({ speech, Utterance, store, later = setTimeout }) {
     for (const listener of listeners) listener();
   }
 
-  // What is true for a language right now. "why" is empty when lines can be read aloud.
+  // What is true for a language right now. "why" is empty when lines can be read aloud, and "online" is
+  // true when the voice is Google's and gets the lines over the internet.
   function about(language) {
     const voices = voicesFor(all, language);
     const picked = store.state.voices[language.id];
@@ -79,7 +85,7 @@ export function createSound({ speech, Utterance, store, later = setTimeout }) {
     const wanted = store.state.sound[language.id];
     const on = typeof wanted === "boolean" ? wanted : language.voice.startsOn === true;
     const why = !voice ? (looked ? "none" : "looking") : on ? "" : "off";
-    return { voices, voice, on, why };
+    return { voices, voice, on, why, online: online(voice) };
   }
 
   // Has to run inside the tap itself. An iPhone stays silent otherwise.

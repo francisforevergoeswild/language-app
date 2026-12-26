@@ -160,5 +160,6 @@ export default {
     prefer: ["ja-JP"],
     sample: "すみません、お水はどこですか。",
     note: "This voice is built into your device. Nothing is sent anywhere.",
+    google: true, // Chrome on a computer has a good one, for a device without its own
   },
 };

@@ -96,6 +96,7 @@ export function memory(start = {}) {
 }
 
 export const JAPANESE_VOICE = { name: "Kyoko", lang: "ja-JP", voiceURI: "kyoko", localService: true };
+export const GOOGLE_VOICE = { name: "Google 日本語", lang: "ja-JP", voiceURI: "Google 日本語", localService: false };
 export const ARABIC_VOICE = { name: "Majed", lang: "ar-SA", voiceURI: "majed", localService: true };
 export const ENGLISH_VOICE = { name: "Samantha", lang: "en-US", voiceURI: "samantha", localService: true, default: true };
 

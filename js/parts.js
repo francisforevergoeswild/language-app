@@ -36,12 +36,13 @@ export function pronunciation(app, language, say) {
 
 // "Listen" and "Slow", or nothing when there is no voice for this language or its sound is off.
 export function listenButtons(app, language, version) {
-  if (app.sound.about(language).why) return null;
-  return playButtons((options) => app.sound.line(language, version, options), app.sound.stop, version.means);
+  const { why, online } = app.sound.about(language);
+  if (why) return null;
+  return playButtons((options) => app.sound.line(language, version, options), app.sound.stop, version.means, online);
 }
 
 // "play" starts reading and answers whether it did. A second tap on the same button stops it.
-export function playButtons(play, stop, about) {
+export function playButtons(play, stop, about, online = false) {
   const problem = el("span", { className: "problem", role: "status" });
   const one = (text, slow) => {
     const node = el("button", { type: "button", className: "listen", "aria-label": `${text}: ${about}`, onclick: () => {
@@ -49,7 +50,7 @@ export function playButtons(play, stop, about) {
       if (node.classList.contains("playing")) return stop();
       const started = play({ slow, onEnd: (failed) => {
         node.classList.remove("playing");
-        if (failed) problem.textContent = T.sound.failed;
+        if (failed) problem.textContent = online ? T.sound.failedOnline : T.sound.failed;
       } });
       node.classList.toggle("playing", started);
     } }, !slow && icon("listen"), el("span", {}, text));
@@ -58,10 +59,11 @@ export function playButtons(play, stop, about) {
   return el("div", { className: "listening" }, one(T.sound.listen, false), one(T.sound.slow, true), problem);
 }
 
-// One short line that says why there are no Listen buttons. Empty while there is nothing to explain.
+// One short line that says why there are no Listen buttons, or that the voice is Google's. Empty while
+// there is nothing to explain.
 export function soundNote(app, language) {
-  const { why } = app.sound.about(language);
-  const text = { off: T.sound.lineOff(language.name), none: T.sound.lineNone(language.name) }[why];
+  const { why, online } = app.sound.about(language);
+  const text = { "": online && T.sound.lineOnline, off: T.sound.lineOff(language.name), none: T.sound.lineNone(language.name) }[why];
   return text ? el("p", { className: "sound-note" }, text, " ", el("a", { href: to.sound(language) }, T.sound.title)) : null;
 }
 

@@ -29,7 +29,7 @@ export function sound(app, { language }) {
   let shown = null; // which voices are on the page, so picking one does not take the focus away
   let rows = [];
   function refresh() {
-    const { voices: all, voice, on, why } = voices.about(language);
+    const { voices: all, voice, on, why, online } = voices.about(language);
     onOff.checked = on;
     state.textContent = on ? T.sound.isOn : T.sound.isOff;
     turn.hidden = !voice;
@@ -41,21 +41,25 @@ export function sound(app, { language }) {
         const place = placeOf(one);
         return { one, input, node: el("li", {},
           el("label", {}, input, el("span", {}, el("b", {}, one.name), place && el("span", {}, place))),
-          playButtons((options) => voices.sample(language, one, options), voices.stop, one.name)) };
+          playButtons((options) => voices.sample(language, one, options), voices.stop, one.name, online)) };
       });
       list.replaceChildren(...rows.map((row) => row.node));
       missing.replaceChildren(...present(voice ? [] : why === "looking" ? [el("p", {}, T.sound.looking)]
-        : [el("p", {}, el("b", {}, T.sound.none(language.name))), el("p", {}, T.sound.noneHelp)]));
+        : [el("p", {}, el("b", {}, T.sound.none(language.name))), el("p", {}, T.sound.noneHelp),
+          language.voice.google && el("p", {}, T.sound.noneChrome(language.name))]));
       missing.hidden = Boolean(voice);
       found.hidden = !voice;
       note.hidden = !voice;
+      note.textContent = online ? T.sound.online(language.name) : language.voice.note;
+      kind.textContent = online ? T.sound.voicesOnline : T.sound.voices;
     }
     for (const { one, input } of rows) input.checked = one === voice || one.voiceURI === voice?.voiceURI;
   }
-  const note = el("p", { className: "intro" }, language.voice.note); // about the voice, so it needs one
+  const note = el("p", { className: "intro" }); // about the voice, so it needs one
+  const kind = el("h2", {});
   const missing = el("div", { className: "panel" });
   const found = el("section", { className: "panel" },
-    el("h2", {}, T.sound.voices),
+    kind,
     sample && el("div", { className: "sample" }, el("p", { className: "hint" }, T.sound.shouldHear),
       pronunciation(app, language, sample.say), el("p", { className: "means" }, sample.means)),
     list);

@@ -24,7 +24,8 @@ advertising, and nothing leaves the phone.
 The voice of the phone itself can read a line aloud. Three rules:
 
 1. A voice of another language never reads a line.
-2. A voice that sends the words to a company over the internet is not used. The Google voices in Chrome on a computer are of that kind.
+2. A voice that sends the words to a company over the internet is not used, with one exception: when a computer has no Japanese voice of
+   its own, the Japanese voice of Google in Chrome reads the lines. The app says so next to the lines and in the sound check.
 3. The Arabic sound starts off. The Arabic voice in a phone is usually made for formal Arabic, so the learner listens first and decides.
 
 Without a voice there are no Listen buttons, and one short line says why.
