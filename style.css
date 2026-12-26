@@ -1,0 +1,347 @@
+/* One app, two places. The frame is the same everywhere. The colors come from the place:
+   a bright shop in a dark blue night, and a corner shop in Damascus with green shutters. */
+
+/* ---------------------------------------------------------------- colors */
+
+:root {
+  color-scheme: light dark;
+  --latin: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+  --japanese: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  --arabic: "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  /* Room inside and beside things. It does not grow with big text on a small phone, so the words get the width. */
+  --room: min(1.25rem, 6vw); --side: min(1.75rem, 7vw); --edges: min(1rem, 5vw);
+}
+
+/* The first page shows both places, so it has the night sky of one as its own color. */
+:root, [data-place="japanese"] {
+  --edge: #e8edfb; --page: #e8edfb; --card: #ffffff; --you: #fff1b8; --ink: #121b45; --soft: #465287; --line: #bfcaee;
+  --accent: #2c3f9e; --on-accent: #ffffff; --sound: #b0124f;
+}
+[data-place="arabic"] {
+  --edge: #dfeae4; --page: #dfeae4; --card: #fffefa; --you: #c9e9e6; --ink: #142b25; --soft: #41584f; --line: #a9c4b8;
+  --accent: #14604a; --on-accent: #ffffff; --sound: #1746ad;
+}
+:root[data-place="street"] { --edge: #24357c; }
+
+@media (prefers-color-scheme: dark) {
+  :root, [data-place="japanese"] {
+    --edge: #0a1030; --page: #0a1030; --card: #17214f; --you: #2b3a80; --ink: #f2f4ff; --soft: #b0bbe8; --line: #4a5a9f;
+    --accent: #ffd866; --on-accent: #1a1d3a; --sound: #ffa3bf;
+  }
+  [data-place="arabic"] {
+    --edge: #0b1c17; --page: #0b1c17; --card: #17302a; --you: #0f4350; --ink: #f4f1e6; --soft: #abc6bb; --line: #315448;
+    --accent: #62d2c0; --on-accent: #05251e; --sound: #a5c5ff;
+  }
+  :root[data-place="street"] { --edge: #070b24; }
+}
+
+/* ---------------------------------------------------------------- the ground everything stands on */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.5 var(--latin); overflow-wrap: break-word; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1 { font-size: min(1.875rem, 12vw); line-height: 1.15; font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: 1.3125rem; line-height: 1.25; font-weight: 750; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font-size: 1rem; line-height: 1.35; font-weight: 700; }
+button, input { font: inherit; color: inherit; }
+button, a, label, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+a { color: var(--accent); font-weight: 650; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1:focus, h2:focus, li:focus { outline: none; }
+.only-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.slow-start { max-width: 34rem; margin: 20vh auto 0; padding: 0 1.25rem; }
+.icon { flex: none; width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* One of several. */
+.answer input, .voices input { appearance: none; -webkit-appearance: none; flex: none; width: 1.5rem; height: 1.5rem; margin: 0; border: 2px solid var(--soft); border-radius: 50%; background: transparent; cursor: pointer; }
+.answer input:checked, .voices input:checked { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
+
+/* Real writing. Arabic is never spaced out, and its lines get more room. */
+.writing[lang="ja"], [lang="ja"] { font-family: var(--japanese); }
+.writing[lang="ar"], [lang="ar"] { font-family: var(--arabic); letter-spacing: 0; line-height: 1.8; }
+span.writing[lang="ar"] { line-height: 1; }
+
+/* ---------------------------------------------------------------- the first page: a street */
+
+.street { min-height: 100vh; min-height: 100dvh; background: var(--night); display: flex; flex-direction: column; }
+.street, .front, .sign, .strip {
+  --night: #24357c; --night-low: #5a6cc0; --night-ink: #ffffff;
+  --k-ground: #2a315c; --k-far: #1a2660; --k-pole: #131b47; --k-glow: 0.32; --k-star: 0.4; --k-frame: #35406f; --k-spill: 0.42;
+  --d-stone: #ecdcb8; --d-stone-b: #dcc08f; --d-stone-c: #e2cda0; --d-stone-light: #f6ecd3; --d-basalt: #55504c; --d-joint: #c3a673; --d-in: #4a3222;
+  --d-warm: 0.38; --d-ground: #6d6963; --d-ground-line: #58544f; --d-lamp: #cfe6e2; --d-lamp-glow: 0; --d-leaf: #3f7d3a; --d-white: #fffdf6;
+}
+@media (prefers-color-scheme: dark) {
+  .street, .front, .sign, .strip {
+    --night: #070b24; --night-low: #1c2a66;
+    --k-ground: #12173a; --k-far: #0a1033; --k-pole: #03061a; --k-glow: 0.3; --k-star: 0.95; --k-frame: #27315f; --k-spill: 0.5;
+    --d-stone: #6f6250; --d-stone-b: #5d5040; --d-stone-c: #665847; --d-stone-light: #8d7d64; --d-basalt: #2a2725; --d-joint: #493e31; --d-in: #3a2416;
+    --d-warm: 0.72; --d-ground: #2b2927; --d-ground-line: #1c1a19; --d-lamp: #ffe08a; --d-lamp-glow: 0.6; --d-leaf: #2f5f35; --d-white: #efe8d6;
+  }
+}
+
+.street-top { padding: calc(env(safe-area-inset-top) + 0.75rem) 1.25rem 0; color: var(--night-ink); }
+.street-top h1 { font-size: min(1.75rem, 12vw); }
+.street-top p { opacity: 0.92; }
+.street-top .app-name { font-size: 0.9375rem; font-weight: 650; margin-bottom: 0.125rem; }
+.fronts { flex: 1; display: grid; }
+.front { display: flex; flex-direction: column; color: #ffffff; font-weight: 400; text-decoration: none; overflow: hidden; }
+.front:focus-visible { outline: 4px solid #ffffff; outline-offset: -6px; border-radius: 0; }
+.front[data-place="japanese"] { background: linear-gradient(var(--night), var(--night-low) 62%, var(--k-ground) 88%); }
+.front[data-place="arabic"] { background: linear-gradient(var(--d-stone), var(--d-stone) 50%, var(--d-ground) 88%); }
+.shop { display: block; width: 100%; height: auto; }
+.front-words { flex: 1; display: block; padding: 0.625rem 1.25rem 0.875rem; font-size: 0.9375rem; line-height: 1.4; }
+.front[data-place="japanese"] .front-words { background: var(--k-ground); }
+.front[data-place="arabic"] .front-words { background: var(--d-ground); padding-bottom: calc(env(safe-area-inset-bottom) + 0.875rem); }
+.front-words > span { display: block; }
+.front-name { font-size: 1.3125rem; font-weight: 750; line-height: 1.25; }
+
+/* The doors. A tap opens them, and then the page of the language comes. */
+.door, .shutter { transition: transform 380ms cubic-bezier(0.5, 0, 0.2, 1); transform-box: fill-box; }
+.shutter-left { transform-origin: left center; }
+.shutter-right { transform-origin: right center; }
+.opening .door-left { transform: translateX(-88%); }
+.opening .door-right { transform: translateX(88%); }
+.opening .shutter { transform: scaleX(0.16); }
+
+.k-far { fill: var(--k-far); } .k-window { fill: #ffd98a; } .k-star { fill: #ffffff; } .k-stars { opacity: var(--k-star); }
+.k-wire { fill: none; stroke: var(--k-pole); stroke-width: 1.4; } .k-pole { fill: var(--k-pole); }
+.k-glow { opacity: var(--k-glow); }
+.k-roof { fill: var(--k-pole); } .k-in { fill: #fff4cb; } .k-hall { fill: #fffbe9; } .k-floor { fill: #e9ddb4; } .k-counter { fill: #7c8fd6; }
+.k-tube { fill: #ffffff; } .k-frame { fill: var(--k-frame); } .k-doorglass { fill: #a9cdf5; opacity: 0.38; } .k-handle { fill: var(--k-frame); } .k-dots { fill: var(--k-frame); opacity: 0.6; }
+.k-sign { fill: #fffbe6; } .k-trim { fill: #e8437a; } .k-name { fill: #24357c; font: 800 28px var(--japanese); letter-spacing: 12px; }
+.k-fridge { fill: #c7d3ef; } .k-cold { fill: #eef7ff; } .k-shelf { fill: #b9a878; }
+.k-water { fill: #58a9e8; } .k-tea { fill: #4c9a62; } .k-orange { fill: #f39a3d; } .k-milk { fill: #ffffff; } .k-red { fill: #d9415a; } .k-pink { fill: #f29bb7; }
+.k-poster { fill: #cfe3ff; } .k-poster-b { fill: #f6b9cb; } .k-rice { fill: #ffffff; } .k-nori { fill: #1e2b3c; } .k-steam { fill: none; stroke: #ffffff; stroke-width: 1.6; stroke-linecap: round; }
+.k-vend { fill: #3f7fd0; } .k-umbrella { fill: none; stroke: #dfe8ff; stroke-width: 1.8; stroke-linecap: round; }
+.k-ground { fill: var(--k-ground); } .k-spill { fill: #ffe9a0; opacity: var(--k-spill); } .k-guide { fill: #e3b52e; } .k-guide-dot { fill: #f8dc7c; }
+
+.d-stone { fill: var(--d-stone); } .d-stone-b { fill: var(--d-stone-b); } .d-stone-c { fill: var(--d-stone-c); } .d-stone-light { fill: var(--d-stone-light); }
+.d-basalt { fill: var(--d-basalt); } .d-joint { fill: var(--d-joint); } .d-in { fill: var(--d-in); } .d-warm { opacity: var(--d-warm); }
+.d-white { fill: var(--d-white); } .d-cobalt { fill: #1f4fb0; } .d-turquoise { fill: #2aa7a4; } .d-name { fill: #1f4fb0; font: 700 25px var(--arabic); }
+.d-mustard { fill: #e2a92f; } .d-red { fill: #b93a32; } .d-olive { fill: #7c8a3a; } .d-label { fill: #fffdf6; opacity: 0.7; } .d-shelf { fill: #8a5f38; } .d-counter { fill: #6b4628; }
+.d-path { fill: #b08a5a; } .d-bulb { fill: #fff3c4; } .d-orange { fill: #ee8a2c; } .d-lemon { fill: #f3cf3f; } .d-leaf { fill: var(--d-leaf); }
+.d-wood { fill: #a87645; } .d-wood-line { fill: none; stroke: #7d5430; stroke-width: 2; } .d-leg { fill: none; stroke: #7d5430; stroke-width: 3; stroke-linecap: round; }
+.d-water { fill: #8fcdf0; } .d-sack { fill: #c9a774; } .d-sack-edge { fill: #e0c394; } .d-sumac { fill: #8e2435; } .d-zaatar { fill: #6f7d32; }
+.d-green { fill: #17694f; } .d-green-dark { fill: #0f4d39; } .d-green-light { fill: #2f8d6c; } .d-brass { fill: #d9a840; }
+.d-lamp { fill: var(--d-lamp); } .d-lamp-glow { opacity: var(--d-lamp-glow); } .d-iron { fill: none; stroke: #3d332b; stroke-width: 1.6; } .d-tea { fill: #a8431f; }
+.d-stem { fill: none; stroke: #5d5a2f; stroke-width: 2; } .d-flower { fill: #ffffff; } .d-ground { fill: var(--d-ground); } .d-ground-line { fill: none; stroke: var(--d-ground-line); stroke-width: 1.5; }
+
+/* ---------------------------------------------------------------- the frame of every other page */
+
+.screen {
+  max-width: 44rem; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+  padding: 0 max(var(--edges), env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 2rem) max(var(--edges), env(safe-area-inset-left));
+}
+.top { margin: 0 calc(-1 * var(--edges)) 1rem; padding-top: env(safe-area-inset-top); }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.375rem var(--edges); }
+.strip { display: block; }
+.where { color: var(--soft); font-size: 0.9375rem; }
+.back { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.875rem 0 0.5rem; margin-left: -0.5rem; border: 0; border-radius: 99px; background: none; font-weight: 650; cursor: pointer; }
+.intro { margin-top: 0.625rem; color: var(--soft); max-width: 38rem; }
+.hint { color: var(--soft); }
+
+.button {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3rem; padding: 0.5rem 1.125rem; border: 2px solid var(--accent); border-radius: 0.875rem;
+  background: transparent; color: var(--accent); font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+}
+.button.main { background: var(--accent); color: var(--on-accent); min-height: 3.5rem; font-size: 1.1875rem; }
+.button.quiet { border-color: transparent; min-height: 2.75rem; padding: 0.375rem 0.5rem; font-size: 1rem; }
+.panel { min-width: 0; background: var(--card); border-radius: 1.25rem; padding: var(--room); }
+
+/* ---------------------------------------------------------------- the page of a language */
+
+.language-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
+.place-top { position: relative; margin: 0 calc(-1 * max(var(--edges), env(safe-area-inset-right))) 0 calc(-1 * max(var(--edges), env(safe-area-inset-left))); padding-top: env(safe-area-inset-top); background: var(--edge); }
+.sign { display: block; width: 100%; height: auto; }
+[data-place="japanese"] .sign { background: linear-gradient(var(--night), var(--night-low)); }
+.place-top .back { position: absolute; left: 0.5rem; top: calc(env(safe-area-inset-top) + 0.5rem); margin: 0; background: var(--card); }
+.place-name p { color: var(--soft); margin-top: 0.25rem; }
+.scenes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.scene-panel p { margin: 0.375rem 0 1.125rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr)); gap: min(0.5rem, 1.6vw); margin: 0.875rem 0 1rem; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 5.25rem; padding: 0.625rem 0.25rem 0.5rem; border-radius: 0.875rem; background: var(--page); color: var(--ink); text-decoration: none; font-weight: 600; }
+.tile .writing { font-size: 1.875rem; line-height: 1.3; }
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 4rem; padding: 0.75rem var(--room); border: 0; border-radius: 1.25rem; background: var(--card); color: var(--ink); font-weight: 400; text-align: left; text-decoration: none; cursor: pointer; }
+.row b, .row > span > span { display: block; }
+.row b { font-weight: 700; font-size: 1.0625rem; }
+.row > span > span { color: var(--soft); font-size: 0.9375rem; }
+
+/* ---------------------------------------------------------------- how to say it: the hero of every line */
+
+.say { font-size: min(clamp(1.65rem, 1.2rem + 2.6vw, 2.25rem), 14vw); line-height: 1.55; font-weight: 400; letter-spacing: 0.005em; }
+.say.even { font-weight: 600; }
+.word { display: inline-block; max-width: 100%; margin-right: 0.12em; }
+.beat { white-space: nowrap; }
+.beat b { font-weight: 850; }
+.gap { margin: 0 0.2em; color: var(--soft); font-weight: 400; }
+.sound {
+  position: relative; display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sound); cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 0.1em; text-underline-offset: 0.17em; text-decoration-skip-ink: none;
+}
+/* A letter is small, a finger is not: the tap area around it is always 44 by 44. */
+.sound::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 2.75rem); height: 2.75rem; transform: translate(-50%, -50%); }
+
+.means { font-size: 1.1875rem; line-height: 1.4; font-weight: 600; margin-top: 0.125rem; }
+p.writing { width: fit-content; max-width: 100%; font-size: 1.5rem; margin-top: 0.25rem; }
+p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
+.spellings { display: grid; grid-template-columns: auto 1fr; gap: 0.125rem 0.625rem; margin-top: 0.375rem; font-size: 0.9375rem; }
+.spellings > div { display: contents; }
+.spellings dt { color: var(--soft); }
+.spellings dd { min-width: 0; }
+.aside { margin-top: 0.625rem; font-size: 1rem; line-height: 1.45; }
+
+/* ---------------------------------------------------------------- a scene */
+
+.scene-screen { padding-bottom: 0; display: flex; flex-direction: column; }
+.scene-title p { color: var(--soft); margin-top: 0.25rem; line-height: 1.4; }
+.people { display: grid; gap: 0.375rem; margin-top: 0.75rem; }
+.people-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.125rem 0.75rem; }
+.people-row legend { float: left; font-size: 0.9375rem; line-height: 1.3; flex: 1 1 6rem; }
+.switch { display: flex; border-radius: 0.75rem; background: var(--card); padding: 0.1875rem; }
+.switch label { position: relative; display: grid; cursor: pointer; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch span { display: grid; place-items: center; min-height: 2.75rem; padding: 0.125rem 0.625rem; border-radius: 0.625rem; font-size: 0.9375rem; line-height: 1.2; text-align: center; }
+.switch input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.how-to { margin-top: 0.75rem; border-radius: 1rem; background: var(--card); }
+.how-to summary { min-height: 2.75rem; padding: 0.625rem 1.125rem; font-weight: 700; cursor: pointer; }
+.how-to ul { display: grid; gap: 0.375rem; padding: 0 1.125rem 0.875rem; font-size: 1rem; line-height: 1.35; }
+.sound-note { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--soft); }
+.sound-note a { display: inline-block; padding: 0.6875rem 0.25rem; margin: -0.6875rem 0; }
+
+.lines { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.line { min-width: 0; }
+.line .card { border-radius: 1.25rem; padding: 0.875rem min(1.125rem, 5vw) 1.125rem; }
+.line.them .card { margin-right: var(--side); background: var(--card); border-bottom-left-radius: 0.25rem; }
+.line.you .card { margin-left: var(--side); background: var(--you); border-bottom-right-radius: 0.25rem; }
+.line-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.75rem; min-height: 1.75rem; }
+.who { font-size: 0.9375rem; color: var(--soft); }
+.before { margin: 0.25rem var(--side) 0.875rem; font-size: 1rem; font-style: italic; text-align: center; color: var(--soft); }
+.line.new { animation: arrive 260ms ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+
+.listening { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-right: -0.375rem; }
+.listen { display: inline-flex; align-items: center; gap: 0.3125rem; min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.75rem; border: 1.5px solid var(--line); border-radius: 99px; background: none; color: var(--ink); font-size: 0.9375rem; font-weight: 650; cursor: pointer; }
+.listen.playing { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.problem { flex-basis: 100%; font-size: 0.9375rem; }
+.problem:empty { display: none; }
+
+.answers legend { padding-top: 0.25rem; }
+.answer { margin-top: 0.75rem; padding: 0.375rem min(0.875rem, 4vw) 0.875rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--card); cursor: pointer; }
+.answer label { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+.answer.picked { border-color: var(--accent); }
+.answer.other { border-style: dashed; }
+
+.finish { margin: 1.5rem 0 1.75rem; padding: 1.5rem var(--room); border-radius: 1.25rem; background: var(--accent); color: var(--on-accent); }
+.finish p { margin-top: 0.375rem; font-size: 1.125rem; }
+.finish-buttons { display: grid; gap: 0.625rem; margin-top: 1.25rem; }
+.finish .button { border-color: var(--on-accent); color: var(--on-accent); }
+.finish .button.main { background: var(--on-accent); color: var(--accent); }
+.finish :focus-visible { outline-color: var(--on-accent); }
+
+.bar { position: sticky; bottom: 0; z-index: 1; margin: auto calc(-1 * var(--edges)) 0; padding: 0.75rem var(--edges) calc(env(safe-area-inset-bottom) + 0.375rem); background: var(--page); }
+.lines + .bar, .finish + .only-read + .bar { margin-top: auto; }
+.bar::before { content: ""; position: absolute; inset: -1.25rem 0 100%; background: linear-gradient(transparent, var(--page)); pointer-events: none; }
+.bar-more { display: flex; gap: 0.5rem; margin-top: 0.125rem; }
+/* Very little room, because the screen is low or the text is big: the bar gives the page its place back. */
+@media (max-height: 30em) { .bar { position: static; } }
+
+/* ---------------------------------------------------------------- letters */
+
+.letter-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.25rem; }
+.letter { scroll-margin-top: 1rem; }
+.letter > h2, .sheet-top h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.big-letter { display: grid; place-items: center; flex: none; min-width: 5.5rem; min-height: 5.5rem; padding: 0.25rem; border-radius: 1rem; background: var(--page); font-size: 3.5rem; font-weight: 500; }
+.big-letter[lang="ar"], span.big-letter.writing[lang="ar"] { line-height: 1.2; padding-bottom: 0.625rem; }
+.names { display: grid; flex: 1 1 7rem; min-width: 0; }
+.names small { font-size: 1.0625rem; font-weight: 500; color: var(--soft); letter-spacing: 0; }
+.letter-body h3, .sound-card .sheet-body h3 { margin-top: 1.125rem; color: var(--soft); font-size: 0.9375rem; }
+.shapes dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.375rem, 1fr)); gap: 0.375rem; margin-top: 0.375rem; }
+.shapes dl > div { display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 0.5rem 0.125rem 0.25rem; border-radius: 0.75rem; background: var(--page); }
+.shapes dt { font-size: 0.875rem; line-height: 1.2; }
+.shapes dd { font-size: 2.125rem; line-height: 1.7; }
+.twin { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; font-size: 1rem; }
+.twin .writing { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 0.75rem; background: var(--page); font-size: 2rem; }
+.steps { counter-reset: step; display: grid; gap: 0.375rem; margin-top: 0.25rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); }
+.steps li::before { content: counter(step) "."; font-weight: 700; }
+.word-example { margin-top: 1.125rem; padding: 0.75rem min(1rem, 5vw) 1rem; border-radius: 1rem; background: var(--you); }
+.word-example .line-top h3, .sound-card .word-example .line-top h3 { margin: 0; color: var(--soft); }
+
+/* ---------------------------------------------------------------- what opens over a page */
+
+.sheet { width: 100%; max-width: 40rem; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 1.5rem 1.5rem 0 0; background: var(--page); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.sheet.sound-card { background: var(--card); }
+.sheet::backdrop { background: rgb(5 8 25 / 0.6); }
+.sheet[open] { animation: arrive 200ms ease-out; }
+.sheet-frame { padding: 1.125rem max(min(1.125rem, 5vw), env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 1.5rem) max(min(1.125rem, 5vw), env(safe-area-inset-left)); }
+.sheet-top { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.sheet-top h2 { flex: 1 1 min(12rem, 100%); }
+.close { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; padding: 0 0.875rem 0 0.625rem; margin-left: auto; align-self: flex-end; border: 1.5px solid var(--line); border-radius: 99px; background: none; font-weight: 650; cursor: pointer; }
+@media (min-width: 44rem) { .sheet { margin: auto; border-radius: 1.5rem; } }
+
+/* ---------------------------------------------------------------- sound check */
+
+.screen:not(.language-screen) > .panel { margin-top: 1rem; }
+.sample { margin-top: 0.75rem; }
+.voices { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.voices li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-top: 0.75rem; border-top: 1.5px solid var(--line); }
+.voices label { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; flex: 1 1 7rem; cursor: pointer; }
+.voices label > span > * { display: block; line-height: 1.3; }
+.voices label > span > span { color: var(--soft); font-size: 0.9375rem; }
+.turn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; }
+.turn b, .switch-state { display: block; }
+.switch-state { color: var(--soft); font-size: 0.9375rem; }
+.turn input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 3.5rem; height: 2.125rem; margin: 0; border: 2px solid var(--soft); border-radius: 99px; background: transparent; cursor: pointer; }
+.turn input::before { content: ""; position: absolute; left: 0.1875rem; top: 0.1875rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--soft); transition: transform 160ms; }
+.turn input:checked { background: var(--accent); border-color: var(--accent); }
+.turn input:checked::before { transform: translateX(1.375rem); background: var(--on-accent); }
+
+/* ---------------------------------------------------------------- narrow, wide and on its side */
+
+/* Both questions look the same: the choice goes under each of them. */
+@media (max-width: 23rem) {
+  .people-row legend { flex-basis: 100%; }
+}
+
+/* Wider than the column of text: what ran from edge to edge now ends with the column. */
+@media (min-width: 46rem) {
+  .top { margin-left: 0; margin-right: 0; }
+  .top-row { padding-left: 0; padding-right: 0; }
+  .place-top { margin: 1rem 0 0; border-radius: 1.25rem; overflow: hidden; }
+}
+
+/* The two shops stand next to each other. The Japanese drawing is 26 of 390 lower, so the street is level. */
+@media (min-width: 40rem) and (orientation: landscape), (min-width: 60rem) {
+  .fronts { grid-template-columns: 1fr 1fr; }
+  .front[data-place="japanese"] .shop { margin-top: 6.667%; }
+}
+
+/* ---------------------------------------------------------------- a computer, or a tablet on its side */
+
+@media (min-width: 60rem) {
+  .street-top { padding: 2rem 3rem 1rem; }
+  .street-top h1 { font-size: 2.5rem; }
+  .front-words { padding: 1rem 3rem 1.5rem; font-size: 1.0625rem; }
+  .front-name { font-size: 1.625rem; }
+  :root { --edges: 1.5rem; }
+  .scene-screen { --side: 5rem; }
+  .language-screen { max-width: 68rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; grid-template-rows: auto auto auto 1fr; padding-top: 1.5rem; }
+  .language-screen > .place-top { grid-column: 1; grid-row: 1; margin: 0; }
+  .language-screen > .place-name { grid-column: 1; grid-row: 2; }
+  .language-screen > .scenes { grid-column: 1; grid-row: 3; }
+  .language-screen > .letters-panel { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .language-screen > .rows { grid-column: 2; grid-row: 3; align-content: start; }
+}
+
+/* ---------------------------------------------------------------- less motion, for people who asked for it */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
