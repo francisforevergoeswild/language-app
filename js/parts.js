@@ -1,8 +1,9 @@
 // The parts that more than one screen shows: a pronunciation, a line, a letter card, the two people choices.
 
 import { STRIPS } from "./fronts.js";
-import { cardOf } from "./languages.js";
+import { cardOf, strangeIn } from "./languages.js";
 import { readSay, versionOf, writingOf } from "./line.js";
+import { pictureOf } from "./pictures.js";
 import { to } from "./route.js";
 import { T } from "./texts.js";
 import { backButton, drawing, el, icon, sentence, writing } from "./ui.js";
@@ -10,6 +11,12 @@ import { backButton, drawing, el, icon, sentence, writing } from "./ui.js";
 // The way back, and the strip of the place under it.
 export const topBar = (app, language, ...more) => el("header", { className: "top" },
   el("div", { className: "top-row" }, backButton(app, T.back), ...more), STRIPS[language.id] && drawing(STRIPS[language.id]()));
+
+// The drawing of a conversation, or nothing while it has none.
+export function picture(language, scene) {
+  const markup = pictureOf(language, scene);
+  return markup && el("div", { className: "picture" }, drawing(markup));
+}
 
 // ---------------------------------------------------------------- how to say it
 
@@ -34,15 +41,16 @@ export function pronunciation(app, language, say) {
   ]));
 }
 
-// "Listen" and "Slow", or nothing when there is no voice for this language or its sound is off.
-export function listenButtons(app, language, version) {
+// "Listen" and "Slow", or nothing when there is no voice for this language or its sound is off. In a list of
+// words there is only room for the first one, as a small round button.
+export function listenButtons(app, language, version, { small = false } = {}) {
   const { why, online } = app.sound.about(language);
   if (why) return null;
-  return playButtons((options) => app.sound.line(language, version, options), app.sound.stop, version.means, online);
+  return playButtons((options) => app.sound.line(language, version, options), app.sound.stop, version.means, { online, small });
 }
 
 // "play" starts reading and answers whether it did. A second tap on the same button stops it.
-export function playButtons(play, stop, about, online = false) {
+export function playButtons(play, stop, about, { online = false, small = false } = {}) {
   const problem = el("span", { className: "problem", role: "status" });
   const one = (text, slow) => {
     const node = el("button", { type: "button", className: "listen", "aria-label": `${text}: ${about}`, onclick: () => {
@@ -53,10 +61,10 @@ export function playButtons(play, stop, about, online = false) {
         if (failed) problem.textContent = online ? T.sound.failedOnline : T.sound.failed;
       } });
       node.classList.toggle("playing", started);
-    } }, !slow && icon("listen"), el("span", {}, text));
+    } }, !slow && icon("listen"), !small && el("span", {}, text));
     return node;
   };
-  return el("div", { className: "listening" }, one(T.sound.listen, false), one(T.sound.slow, true), problem);
+  return el("div", { className: `listening${small ? " small" : ""}` }, one(T.sound.listen, false), !small && one(T.sound.slow, true), problem);
 }
 
 // One short line that says why there are no Listen buttons, or that the voice is Google's. Empty while
@@ -70,7 +78,7 @@ export function soundNote(app, language) {
 // ---------------------------------------------------------------- a line
 
 // One version of a line, in the order a learner needs it: say it, know what it means, see it written.
-function versionParts(app, language, version, means) {
+export function versionParts(app, language, version, means) {
   return [
     pronunciation(app, language, version.say),
     el("p", { className: "means" }, means),
@@ -81,14 +89,41 @@ function versionParts(app, language, version, means) {
   ];
 }
 
+// A word in a small list, like the ones that fit into a line. Where the real writing hides the letters, the
+// simple ones stand next to it. "about" is what Listen tells a screen reader, and "seen" is a writing that
+// the list shows already.
+export function wordParts(app, language, version, { about = version.means, seen } = {}) {
+  const real = writingOf(version);
+  return [
+    el("div", { className: "word-parts" },
+      pronunciation(app, language, version.say),
+      version.means && el("p", { className: "means" }, version.means),
+      el("p", { className: "written" }, real !== seen && writing(language, real),
+        version.kana && version.kana !== real && writing(language, version.kana, { className: "simple" }))),
+    listenButtons(app, language, { ...version, means: about }, { small: true }),
+  ];
+}
+
+// Other words that fit into a line. A line is drawn again when a choice changes, and an open list stays open.
+const openLists = new WeakSet();
+function swapList(app, language, swaps) {
+  const node = el("details", { className: "swaps", open: openLists.has(swaps), ontoggle: () => openLists[node.open ? "add" : "delete"](swaps) },
+    el("summary", {}, T.scene.swaps),
+    el("ul", { className: "words" }, swaps.map((one) => el("li", {}, wordParts(app, language, one)))));
+  return node;
+}
+
 const labeled = (language, label, text) => text && el("p", { className: "aside" }, el("b", {}, label), " ", sentence(language, text));
+
+export const stageDirection = (line) => line.before && el("p", { className: "before" }, line.before);
 
 // Everything inside a line. "name" keeps the answers of different lines apart, "picked" is the chosen one.
 export function lineParts(app, language, line, { name, picked, onPick }) {
   const theirs = line.who === "them";
   const who = el("h3", { className: "who" }, theirs ? T.scene.hear : T.scene.say);
-  const after = [labeled(language, T.scene.literally, line.literally), labeled(language, T.scene.tip, line.tip ?? line.note)];
-  const before = line.before && el("p", { className: "before" }, line.before);
+  const after = [labeled(language, T.scene.literally, line.literally), labeled(language, T.scene.tip, line.tip ?? line.note),
+    line.swaps?.length > 0 && swapList(app, language, line.swaps)];
+  const before = stageDirection(line);
   if (line.choices) return [before, el("div", { className: "card" }, who, answers(app, language, line, { name, picked, onPick }), after)];
   const version = versionOf(line, app.store.state.people);
   return [before, el("div", { className: "card" },
@@ -149,27 +184,61 @@ export function peopleChoice(app) {
 // ---------------------------------------------------------------- a letter
 
 // A letter of Arabic looks different in each place of a word. A joiner without a width makes the
-// phone draw the letter as if it had a neighbor.
+// phone draw the letter as if it had a neighbor. "places" are the ones it can stand in.
 const JOIN = "\u200d";
-export const shapesOf = (letter) => [
-  [T.letters.alone, letter], [T.letters.start, letter + JOIN], [T.letters.middle, JOIN + letter + JOIN], [T.letters.end, JOIN + letter],
+const PLACES = {
+  alone: (letter) => letter,
+  start: (letter) => letter + JOIN,
+  middle: (letter) => JOIN + letter + JOIN,
+  end: (letter) => JOIN + letter,
+};
+export const shapesOf = (letter, places = Object.keys(PLACES)) => places.map((place) => [T.letters[place], PLACES[place](letter)]);
+
+export const letterName = (language, card) => [
+  writing(language, card.letter, { className: "big-letter" }),
+  el("span", { className: "names" }, el("span", {}, card.name), card.short && el("small", {}, card.short)),
 ];
 
-// "level" is the heading level of the parts below the name.
-export function letterCard(app, language, card, { level = "h3" } = {}) {
+// The steps to make a sound, and the common mistake. A letter has them, or a whole group of letters.
+export const makingParts = (language, { how, mistake }, level = "h3") => [
+  how && [el(level, {}, T.letters.how), el("ol", { className: "steps" }, how.map((step) => el("li", {}, sentence(language, step))))],
+  mistake && [el(level, {}, T.letters.mistake), el("p", {}, sentence(language, mistake))],
+];
+
+// How the letter looks: the sentence about it and, in Arabic, its shapes.
+export function lookParts(language, card, level = "h3") {
+  const shapes = language.lang === "ar" ? shapesOf(card.letter, card.shapes) : [];
+  return (card.look || shapes.length > 0) && el("div", { className: "shapes" },
+    shapes.length > 0 && el(level, {}, T.letters.shapes),
+    card.look && el("p", { className: "look" }, sentence(language, card.look)),
+    shapes.length > 0 && el("dl", {}, shapes.map(([place, shape]) => el("div", {}, el("dt", {}, place), writing(language, shape, { tag: "dd" })))));
+}
+
+// "making" is how the sound is made, when it is not the letter itself that says it. "level" is the heading
+// level of the parts below the name.
+export function letterCard(app, language, card, { making = card, level = "h3" } = {}) {
   const { word } = card;
   return [
-    language.lang === "ar" && el("div", { className: "shapes" },
-      el(level, {}, T.letters.shapes),
-      el("dl", {}, shapesOf(card.letter).map(([place, shape]) => el("div", {}, el("dt", {}, place), writing(language, shape, { tag: "dd" }))))),
+    lookParts(language, card, level),
     card.twin && el("p", { className: "twin" }, writing(language, card.twin), el("span", {}, T.letters.twin)),
-    el(level, {}, T.letters.how),
-    el("ol", { className: "steps" }, card.how.map((step) => el("li", {}, sentence(language, step)))),
-    el(level, {}, T.letters.mistake),
-    el("p", {}, sentence(language, card.mistake)),
+    makingParts(language, making, level),
     card.also && [el(level, {}, T.letters.also), el("p", {}, sentence(language, card.also))],
     word && el("div", { className: "word-example" },
       el("div", { className: "line-top" }, el(level, {}, T.letters.word), listenButtons(app, language, word)),
       versionParts(app, language, word, word.means)),
   ];
 }
+
+// Letters as small tiles. A sound English does not have is underlined, the way it is in every line.
+export function letterTiles(language, letters) {
+  const strange = strangeIn(language);
+  const name = (letter) => (strange.has(letter.id)
+    ? el("span", {}, el("span", { className: "strange" }, letter.name), el("span", { className: "only-read" }, `, ${T.letters.notEnglish}`))
+    : el("span", {}, letter.name));
+  const wide = letters.some((letter) => letter.letter.length > 1); // two signs need more room
+  return el("ul", { className: `tiles${wide ? " wide" : ""}` }, letters.map((letter) => el("li", {},
+    el("a", { className: "tile", href: to.letters(language, letter) },
+      el("span", { className: "tile-letters" }, writing(language, letter.letter), letter.twin && writing(language, letter.twin, { className: "small-twin" })),
+      name(letter)))));
+}
+export const hasStrange = (language, letters) => letters.some((letter) => strangeIn(language).has(letter.id));

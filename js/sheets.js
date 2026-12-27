@@ -1,10 +1,10 @@
 // Things that open over a page: the card of a sound, and the lines for when you are stuck.
 // They are the browser's own dialogs, so Escape, the back gesture and screen readers work.
 
-import { changesWithPeople } from "./languages.js";
-import { letterCard, lineParts, peopleChoice, soundNote } from "./parts.js";
+import { changesWithPeople, makingOf } from "./languages.js";
+import { letterCard, letterName, lineParts, peopleChoice, soundNote } from "./parts.js";
 import { T } from "./texts.js";
-import { el, endGlide, icon, present, writing } from "./ui.js";
+import { el, endGlide, icon, present } from "./ui.js";
 
 const open = new Set();
 let count = 0;
@@ -51,9 +51,9 @@ export function openCard(app, language, card, opener) {
   sheet({
     kind: "sound-card",
     opener,
-    title: [writing(language, card.letter, { className: "big-letter" }), el("span", { className: "names" }, el("span", {}, card.name), el("small", {}, card.short))],
+    title: letterName(language, card),
     fill(body) {
-      const draw = () => body.replaceChildren(...present([letterCard(app, language, card)]));
+      const draw = () => body.replaceChildren(...present([letterCard(app, language, card, { making: makingOf(language, card) })]));
       draw();
       return draw;
     },

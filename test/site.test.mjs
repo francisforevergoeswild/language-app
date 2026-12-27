@@ -17,6 +17,7 @@ const all = readdirSync(root, { recursive: true, withFileTypes: true })
 const texts = all.filter((name) => !name.endsWith(".png"));
 const scripts = all.filter((name) => name.startsWith("js/"));
 const css = read("style.css");
+const sheets = [css, read("pictures.css")];
 
 function pngSize(name) {
   const file = readFileSync(join(root, name));
@@ -33,7 +34,7 @@ test("the manifest makes a Home Screen app with relative paths", () => {
 
 test("everything the page links to exists and is relative", () => {
   const links = [...read("index.html").matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(links.length, 5);
+  assert.equal(links.length, 6);
   for (const link of links) assert.ok(!/^(\/|[a-z]+:)/.test(link) && existsSync(join(root, link)), link);
   for (const name of scripts) {
     for (const [, from] of read(name).matchAll(/^import .* from "([^"]+)";/gm)) {
@@ -45,7 +46,7 @@ test("everything the page links to exists and is relative", () => {
 
 test("the list for offline and the files on disk are the same", () => {
   const kept = [.../const FILES = \[([^;]*)\];/.exec(read("sw.js"))[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(kept.toSorted(), ["./", "icons/icon-192.png", "manifest.webmanifest", "style.css", ...scripts].toSorted());
+  assert.deepEqual(kept.toSorted(), ["./", "icons/icon-192.png", "manifest.webmanifest", "pictures.css", "style.css", ...scripts].toSorted());
 });
 
 test("the page allows nothing from anywhere else", () => {
@@ -62,7 +63,7 @@ test("no address of another site in the code", () => {
       .filter((address) => !/^http:\/\/(localhost[:/]|\$\{card\.address\})/.test(address));
     assert.deepEqual(found, [], name);
   }
-  assert.ok(!/url\(\s*["']?(?!#)/.test(css), "the style sheet loads nothing");
+  for (const sheet of sheets) assert.ok(!/url\(\s*["']?(?!#)/.test(sheet), "the style sheets load nothing");
   for (const name of scripts) assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\(/.test(read(name)), `${name} asks for something`);
 });
 
@@ -74,7 +75,7 @@ test("one place reads markup, and it only gets the app's own drawings", () => {
 });
 
 test("the name of the app stands in three places, so a new name is easy", () => {
-  const holds = ["index.html", "manifest.webmanifest", "sw.js", "style.css", ...scripts].filter((name) => read(name).includes(manifest.name));
+  const holds = ["index.html", "manifest.webmanifest", "sw.js", "style.css", "pictures.css", ...scripts].filter((name) => read(name).includes(manifest.name));
   assert.deepEqual(holds.toSorted(), ["index.html", "js/texts.js", "manifest.webmanifest"]);
   assert.equal(manifest.short_name, manifest.name);
   assert.ok(read("index.html").includes(`<title>${manifest.name}</title>`));
@@ -141,7 +142,7 @@ test("words are easy to read in both places, by day and by night", () => {
 });
 
 test("the white words on the first page are easy to read", () => {
-  const streets = [...css.matchAll(/\.street, \.front, \.sign, \.strip \{([^}]+)\}/g)].map((m) => colors(m[1]));
+  const streets = [...css.matchAll(/\.street, \.front, \.sign, \.strip, \.board \{([^}]+)\}/g)].map((m) => colors(m[1]));
   assert.equal(streets.length, 2);
   // The header has a little transparency, so it gets a bit more than the 4.5 it needs.
   for (const street of streets) {
@@ -151,7 +152,7 @@ test("the white words on the first page are easy to read", () => {
 });
 
 test("system fonts only, and Arabic is never spaced out", () => {
-  assert.ok(!/@font-face|@import/.test(css));
+  for (const sheet of sheets) assert.ok(!/@font-face|@import/.test(sheet));
   assert.match(css, /\[lang="ar"\] \{[^}]*letter-spacing: 0/);
 });
 

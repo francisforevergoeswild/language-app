@@ -5,7 +5,312 @@
 //   {letters|card}  a sound English does not have. The app underlines the letters, and a tap opens the card.
 //
 // "jp" is what the learner sees on signs. "kana" is the same line in simple letters. "romaji" is the usual
-// way to write Japanese in English letters, the one on street signs.
+// way to write Japanese in English letters, the one on street signs. "speak" is there only where a voice
+// could choose another way to read the signs. "swaps" are other words that fit into the same line.
+
+const letterGroups = [
+  {
+    id: "vowels",
+    title: "The five sounds behind everything",
+    why: "Almost every Japanese letter is one of these five with another sound in front: k and ah make か, kah. Get these right and the rest is easy.",
+    letters: [
+      {
+        id: "a", letter: "あ", twin: "ア", name: "ah", short: "Open",
+        how: ["Say the a in father.", "Make it short and stop."],
+        mistake: "Stretching it. One beat, then done.",
+        word: { jp: "雨", kana: "あめ", romaji: "ame", say: "ah-meh", means: "rain" },
+      },
+      {
+        id: "i", letter: "い", twin: "イ", name: "ee", short: "The small smile",
+        how: ["Say the ee in see.", "Make it short, with your lips a little wide."],
+        mistake: "Saying the i in sit. It is always ee.",
+        word: { jp: "犬", kana: "いぬ", romaji: "inu", say: "ee-noo", means: "dog" },
+      },
+      {
+        id: "u", letter: "う", twin: "ウ", name: "oo", short: "Lazy lips",
+        how: ["Say the oo in moon.", "Now say it again without pushing your lips forward.", "Keep them flat and relaxed."],
+        mistake: "Making a round kiss with your lips. That is the English one.",
+        word: { jp: "海", kana: "うみ", romaji: "umi", say: "oo-mee", means: "sea" },
+      },
+      {
+        id: "e", letter: "え", twin: "エ", name: "eh", short: "Short and plain",
+        how: ["Say the e in bed.", "Stop before it turns into anything else."],
+        mistake: "Letting it slide into the ay in day.",
+        word: { jp: "駅", kana: "えき", romaji: "eki", say: "eh-kee", means: "station" },
+      },
+      {
+        id: "o", letter: "お", twin: "オ", name: "oh", short: "Round and still",
+        how: ["Start the o in go.", "Stop halfway. Your lips do not move."],
+        mistake: "The English o ends in a small w. Cut that part off.",
+        word: { jp: "お茶", kana: "おちゃ", romaji: "ocha", say: "oh-chah", means: "tea" },
+      },
+    ],
+  },
+  {
+    id: "row-k",
+    title: "The K row",
+    why: "A k in front of the five sounds.",
+    how: ["Say the k in key, with less air.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "ka", letter: "か", twin: "カ", name: "kah", word: { jp: "傘", kana: "かさ", romaji: "kasa", say: "kah-sah", means: "umbrella" } },
+      { id: "ki", letter: "き", twin: "キ", name: "kee", word: { jp: "切符", kana: "きっぷ", romaji: "kippu", say: "kee{p|pause}-poo", means: "ticket" } },
+      { id: "ku", letter: "く", twin: "ク", name: "koo", word: { jp: "薬", kana: "くすり", romaji: "kusuri", say: "koo-soo-{r|ra}ee", means: "medicine" } },
+      { id: "ke", letter: "け", twin: "ケ", name: "keh", word: { jp: "警察", kana: "けいさつ", romaji: "keisatsu", say: "{keh|long}-sah-tsoo", means: "police" } },
+      { id: "ko", letter: "こ", twin: "コ", name: "koh", word: { jp: "子供", kana: "こども", romaji: "kodomo", say: "koh-doh-moh", means: "child" } },
+    ],
+  },
+  {
+    id: "row-s",
+    title: "The S row",
+    why: "An s in front of the five sounds, with one that steps out of line: し is shee.",
+    how: ["Say the s in see.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "sa", letter: "さ", twin: "サ", name: "sah", word: { jp: "魚", kana: "さかな", romaji: "sakana", say: "sah-kah-nah", means: "fish" } },
+      {
+        id: "shi", letter: "し", twin: "シ", name: "shee", short: "Not see, but shee",
+        how: ["Say the word she, short and flat."],
+        mistake: "Saying see. There is no see in Japanese.",
+        also: "Between sh and a t or a k the ee nearly disappears. That is why ました is mahsh-tah.",
+        word: { jp: "塩", kana: "しお", romaji: "shio", say: "shee-oh", means: "salt" },
+      },
+      { id: "su", letter: "す", twin: "ス", name: "soo", also: "At the end of a sentence the oo nearly disappears. That is why です is dess.", word: { jp: "寿司", kana: "すし", romaji: "sushi", say: "soo-shee", means: "sushi" } },
+      { id: "se", letter: "せ", twin: "セ", name: "seh", word: { jp: "席", kana: "せき", romaji: "seki", say: "seh-kee", means: "seat" } },
+      { id: "so", letter: "そ", twin: "ソ", name: "soh", word: { jp: "外", kana: "そと", romaji: "soto", say: "soh-toh", means: "outside" } },
+    ],
+  },
+  {
+    id: "row-t",
+    title: "The T row",
+    why: "A t in front of the five sounds, with two that step out of line: ち is chee and つ is tsoo.",
+    how: ["Say the t in tea, with less air.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "ta", letter: "た", twin: "タ", name: "tah", word: { jp: "卵", kana: "たまご", romaji: "tamago", say: "tah-mah-goh", means: "egg" } },
+      {
+        id: "chi", letter: "ち", twin: "チ", name: "chee", short: "Not tee, but chee",
+        how: ["Say the chee in cheese, and stop."],
+        mistake: "Saying tee.",
+        word: { jp: "地図", kana: "ちず", romaji: "chizu", say: "chee-zoo", means: "map" },
+      },
+      {
+        id: "tsu", letter: "つ", twin: "ツ", name: "tsoo", short: "The end of cats, at the start",
+        how: ["Say cats, and hold the ts at the end.", "Now start with it: ts, tsoo."],
+        mistake: "Dropping the t and saying soo.",
+        also: "A small っ is something else. It is silent, one beat of waiting.",
+        word: { jp: "次", kana: "つぎ", romaji: "tsugi", say: "tsoo-ghee", means: "next" },
+      },
+      { id: "te", letter: "て", twin: "テ", name: "teh", word: { jp: "天気", kana: "てんき", romaji: "tenki", say: "ten-kee", means: "weather" } },
+      { id: "to", letter: "と", twin: "ト", name: "toh", word: { jp: "時計", kana: "とけい", romaji: "tokei", say: "toh-{keh|long}", means: "clock, watch" } },
+    ],
+  },
+  {
+    id: "row-n",
+    title: "The N row",
+    why: "An n in front of the five sounds. Nothing new for your mouth.",
+    how: ["Say the n in no.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "na", letter: "な", twin: "ナ", name: "nah", word: { jp: "名前", kana: "なまえ", romaji: "namae", say: "nah-mah-eh", means: "name" } },
+      { id: "ni", letter: "に", twin: "ニ", name: "nee", word: { jp: "肉", kana: "にく", romaji: "niku", say: "nee-koo", means: "meat" } },
+      { id: "nu", letter: "ぬ", twin: "ヌ", name: "noo", word: { jp: "ぬいぐるみ", kana: "ぬいぐるみ", romaji: "nuigurumi", say: "noo-ee-goo-{r|ra}oo-mee", means: "stuffed toy" } },
+      { id: "ne", letter: "ね", twin: "ネ", name: "neh", word: { jp: "猫", kana: "ねこ", romaji: "neko", say: "neh-koh", means: "cat" } },
+      { id: "no", letter: "の", twin: "ノ", name: "noh", word: { jp: "飲み物", kana: "のみもの", romaji: "nomimono", say: "noh-mee-moh-noh", means: "a drink" } },
+    ],
+  },
+  {
+    id: "row-h",
+    title: "The H row",
+    why: "An h in front of the five sounds, with one that steps out of line: ふ is a soft foo.",
+    how: ["Say the h in hello.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "ha", letter: "は", twin: "ハ", name: "hah", also: "As a small word of its own it is read wah. That is the wah in oh-mee-zoo wah.", word: { jp: "花", kana: "はな", romaji: "hana", say: "hah-nah", means: "flower" } },
+      { id: "hi", letter: "ひ", twin: "ヒ", name: "hee", word: { jp: "左", kana: "ひだり", romaji: "hidari", say: "hee-dah-{r|ra}ee", means: "left" } },
+      {
+        id: "fu", letter: "ふ", twin: "フ", name: "foo", short: "The soft blow, between f and h",
+        how: ["Blow softly through both lips, as if you were cooling soup.", "Your teeth do not touch your lip."],
+        mistake: "Biting your lip for an English f.",
+        word: { jp: "袋", kana: "ふくろ", romaji: "fukuro", say: "{f|fu}oo-koo-{r|ra}oh", means: "bag" },
+      },
+      { id: "he", letter: "へ", twin: "ヘ", name: "heh", also: "As a small word of its own it is read eh, and it means to a place.", word: { jp: "部屋", kana: "へや", romaji: "heya", say: "heh-yah", means: "room" } },
+      { id: "ho", letter: "ほ", twin: "ホ", name: "hoh", word: { jp: "星", kana: "ほし", romaji: "hoshi", say: "hoh-shee", means: "star" } },
+    ],
+  },
+  {
+    id: "row-m",
+    title: "The M row",
+    why: "An m in front of the five sounds. Nothing new for your mouth.",
+    how: ["Say the m in man.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "ma", letter: "ま", twin: "マ", name: "mah", word: { jp: "窓", kana: "まど", romaji: "mado", say: "mah-doh", means: "window" } },
+      { id: "mi", letter: "み", twin: "ミ", name: "mee", word: { jp: "右", kana: "みぎ", romaji: "migi", say: "mee-ghee", means: "right, the side" } },
+      { id: "mu", letter: "む", twin: "ム", name: "moo", word: { jp: "虫", kana: "むし", romaji: "mushi", say: "moo-shee", means: "insect" } },
+      { id: "me", letter: "め", twin: "メ", name: "meh", word: { jp: "眼鏡", kana: "めがね", romaji: "megane", say: "meh-gah-neh", means: "glasses" } },
+      { id: "mo", letter: "も", twin: "モ", name: "moh", word: { jp: "桃", kana: "もも", romaji: "momo", say: "moh-moh", means: "peach" } },
+    ],
+  },
+  {
+    id: "row-y",
+    title: "The Y row",
+    why: "Only three. You meet all of them again as small letters further down.",
+    how: ["Say the y in yes.", "Go straight into the vowel. It is one short beat."],
+    letters: [
+      { id: "ya", letter: "や", twin: "ヤ", name: "yah", word: { jp: "山", kana: "やま", romaji: "yama", say: "yah-mah", means: "mountain" } },
+      { id: "yu", letter: "ゆ", twin: "ユ", name: "yoo", word: { jp: "雪", kana: "ゆき", romaji: "yuki", say: "yoo-kee", means: "snow" } },
+      { id: "yo", letter: "よ", twin: "ヨ", name: "yoh", word: { jp: "夜", kana: "よる", romaji: "yoru", say: "yoh-{r|ra}oo", means: "night" } },
+    ],
+  },
+  {
+    id: "row-r",
+    title: "The quick tap",
+    why: "It is written with an r, but it is not an R and not an L. This is the sound that makes you sound Japanese.",
+    how: ["Say butter the fast American way, and feel your tongue in the middle.", "That one quick tap behind your top teeth is the sound.", "Tap once and move on to the vowel."],
+    mistake: "Curling your tongue back for an English r.",
+    letters: [
+      {
+        id: "ra", letter: "ら", twin: "ラ", name: "rah", short: "The quick tap, not an R and not an L",
+        how: ["Say butter the fast American way, and feel your tongue in the middle.", "That one quick tap behind your top teeth is the sound.", "Tap once and move on."],
+        mistake: "Curling your tongue back for an English r.",
+        word: { jp: "来週", kana: "らいしゅう", romaji: "raishuu", say: "{r|ra}ah-ee-{shoo|long}", means: "next week" },
+      },
+      { id: "ri", letter: "り", twin: "リ", name: "ree", strange: true, word: { jp: "りんご", kana: "りんご", romaji: "ringo", say: "{r|ra}een-goh", means: "apple" } },
+      { id: "ru", letter: "る", twin: "ル", name: "roo", strange: true, word: { jp: "留守", kana: "るす", romaji: "rusu", say: "{r|ra}oo-soo", means: "nobody at home" } },
+      { id: "re", letter: "れ", twin: "レ", name: "reh", strange: true, word: { jp: "冷蔵庫", kana: "れいぞうこ", romaji: "reizouko", say: "{r|ra}{eh|long}-{zoh|long}-koh", means: "fridge" } },
+      { id: "ro", letter: "ろ", twin: "ロ", name: "roh", strange: true, word: { jp: "六", kana: "ろく", romaji: "roku", say: "{r|ra}oh-koo", means: "six" } },
+    ],
+  },
+  {
+    id: "last",
+    title: "The last three",
+    why: "W, a small helper word, and the only letter without a vowel.",
+    letters: [
+      {
+        id: "wa", letter: "わ", twin: "ワ", name: "wah", short: "Like w, with lazy lips",
+        how: ["Say the w in water, but do not push your lips forward."],
+        word: { jp: "私", kana: "わたし", romaji: "watashi", say: "wah-tah-shee", means: "I, me" },
+      },
+      {
+        id: "wo", letter: "を", twin: "ヲ", name: "oh", short: "A helper word, said oh",
+        how: ["Say it exactly like お.", "It never starts a word. It stands behind a thing, and then comes what you do with it."],
+        word: { jp: "水を飲む", kana: "みずを のむ", romaji: "mizu o nomu", say: "mee-zoo oh noh-moo", means: "to drink water" },
+      },
+      {
+        id: "n", letter: "ん", twin: "ン", name: "n", short: "A whole beat of humming",
+        how: ["Hum an n, and give it one full beat.", "In front of p, b and m your lips close, and it turns into an m."],
+        mistake: "Rushing over it. It is as long as every other beat.",
+        also: "In front of a vowel, keep it apart. A thousand yen is sen, then en, never seh-nen.",
+        word: { jp: "新聞", kana: "しんぶん", romaji: "shinbun", say: "sheem-boon", means: "newspaper" },
+      },
+    ],
+  },
+  {
+    id: "row-g",
+    title: "Two small strokes: K turns into G",
+    why: "The same letters as in the row of か. The two strokes at the top right switch your voice on.",
+    how: ["Say the g in go. It is always that hard g, never the one in gym.", "Go straight into the vowel."],
+    letters: [
+      { id: "ga", letter: "が", twin: "ガ", name: "gah", word: { jp: "学生", kana: "がくせい", romaji: "gakusei", say: "gah-koo-{seh|long}", means: "student" } },
+      { id: "gi", letter: "ぎ", twin: "ギ", name: "ghee", word: { jp: "銀行", kana: "ぎんこう", romaji: "ginkou", say: "gheen-{koh|long}", means: "bank" } },
+      { id: "gu", letter: "ぐ", twin: "グ", name: "goo", word: { jp: "具合", kana: "ぐあい", romaji: "guai", say: "goo-ah-ee", means: "how you are feeling" } },
+      { id: "ge", letter: "げ", twin: "ゲ", name: "gheh", word: { jp: "玄関", kana: "げんかん", romaji: "genkan", say: "ghen-kahn", means: "entrance, where the shoes come off" } },
+      { id: "go", letter: "ご", twin: "ゴ", name: "goh", word: { jp: "ご飯", kana: "ごはん", romaji: "gohan", say: "goh-hahn", means: "rice, a meal" } },
+    ],
+  },
+  {
+    id: "row-z",
+    title: "Two small strokes: S turns into Z",
+    why: "The same letters as in the row of さ, with your voice on. じ is jee.",
+    how: ["Say the z in zoo.", "Go straight into the vowel."],
+    letters: [
+      { id: "za", letter: "ざ", twin: "ザ", name: "zah", word: { jp: "雑誌", kana: "ざっし", romaji: "zasshi", say: "zah{sh|pause}-shee", means: "magazine" } },
+      { id: "ji", letter: "じ", twin: "ジ", name: "jee", short: "Not zee, but jee", how: ["Say the jee in jeep, and stop."], word: { jp: "時間", kana: "じかん", romaji: "jikan", say: "jee-kahn", means: "time" } },
+      { id: "zu", letter: "ず", twin: "ズ", name: "zoo", word: { jp: "ずっと", kana: "ずっと", romaji: "zutto", say: "zoo{t|pause}-toh", means: "the whole time" } },
+      { id: "ze", letter: "ぜ", twin: "ゼ", name: "zeh", word: { jp: "全部", kana: "ぜんぶ", romaji: "zenbu", say: "zem-boo", means: "all of it" } },
+      { id: "zo", letter: "ぞ", twin: "ゾ", name: "zoh", word: { jp: "象", kana: "ぞう", romaji: "zou", say: "{zoh|long}", means: "elephant" } },
+    ],
+  },
+  {
+    id: "row-d",
+    title: "Two small strokes: T turns into D",
+    why: "The same letters as in the row of た, with your voice on. ぢ is rare, and づ stands mostly inside words.",
+    how: ["Say the d in day, with the tip of your tongue on your top teeth.", "Go straight into the vowel."],
+    letters: [
+      { id: "da", letter: "だ", twin: "ダ", name: "dah", word: { jp: "誰", kana: "だれ", romaji: "dare", say: "dah-{r|ra}eh", means: "who" } },
+      { id: "di", letter: "ぢ", twin: "ヂ", name: "jee", short: "Rare, and said like じ", how: ["Say the jee in jeep, and stop."], word: { jp: "鼻血", kana: "はなぢ", romaji: "hanaji", say: "hah-nah-jee", means: "nosebleed" } },
+      { id: "du", letter: "づ", twin: "ヅ", name: "zoo", short: "Mostly inside words, said like ず", how: ["Say zoo, short and with lazy lips."], word: { jp: "続く", kana: "つづく", romaji: "tsuzuku", say: "tsoo-zoo-koo", means: "to go on" } },
+      { id: "de", letter: "で", twin: "デ", name: "deh", word: { jp: "電車", kana: "でんしゃ", romaji: "densha", say: "den-shah", means: "train" } },
+      { id: "do", letter: "ど", twin: "ド", name: "doh", word: { jp: "土曜日", kana: "どようび", romaji: "doyoubi", say: "doh-{yoh|long}-bee", means: "Saturday" } },
+    ],
+  },
+  {
+    id: "row-b",
+    title: "Two small strokes: H turns into B",
+    why: "The same letters as in the row of は.",
+    how: ["Say the b in bed.", "Go straight into the vowel."],
+    letters: [
+      { id: "ba", letter: "ば", twin: "バ", name: "bah", word: { jp: "場所", kana: "ばしょ", romaji: "basho", say: "bah-shoh", means: "place" } },
+      { id: "bi", letter: "び", twin: "ビ", name: "bee", word: { jp: "美術館", kana: "びじゅつかん", romaji: "bijutsukan", say: "bee-joo-tsoo-kahn", means: "art museum" } },
+      { id: "bu", letter: "ぶ", twin: "ブ", name: "boo", word: { jp: "豚肉", kana: "ぶたにく", romaji: "butaniku", say: "boo-tah-nee-koo", means: "pork" } },
+      { id: "be", letter: "べ", twin: "ベ", name: "beh", word: { jp: "弁当", kana: "べんとう", romaji: "bentou", say: "ben-{toh|long}", means: "boxed meal" } },
+      { id: "bo", letter: "ぼ", twin: "ボ", name: "boh", word: { jp: "帽子", kana: "ぼうし", romaji: "boushi", say: "{boh|long}-shee", means: "hat" } },
+    ],
+  },
+  {
+    id: "row-p",
+    title: "One small circle: H turns into P",
+    why: "Again the letters of the row of は. The circle at the top right makes them a p.",
+    how: ["Say the p in pen, with less air.", "Go straight into the vowel."],
+    letters: [
+      { id: "pa", letter: "ぱ", twin: "パ", name: "pah", word: { jp: "いっぱい", kana: "いっぱい", romaji: "ippai", say: "ee{p|pause}-pah-ee", means: "full, a lot" } },
+      { id: "pi", letter: "ぴ", twin: "ピ", name: "pee", word: { jp: "ぴったり", kana: "ぴったり", romaji: "pittari", say: "pee{t|pause}-tah-{r|ra}ee", means: "a perfect fit" } },
+      { id: "pu", letter: "ぷ", twin: "プ", name: "poo", word: { jp: "天ぷら", kana: "てんぷら", romaji: "tenpura", say: "tem-poo-{r|ra}ah", means: "tempura" } },
+      { id: "pe", letter: "ぺ", twin: "ペ", name: "peh", word: { jp: "ぺこぺこ", kana: "ぺこぺこ", romaji: "pekopeko", say: "peh-koh peh-koh", means: "very hungry" } },
+      { id: "po", letter: "ぽ", twin: "ポ", name: "poh", word: { jp: "散歩", kana: "さんぽ", romaji: "sanpo", say: "sahm-poh", means: "a walk" } },
+    ],
+  },
+  {
+    id: "small",
+    title: "A small や, ゆ or よ",
+    why: "Written small, these three melt into the letter in front of them. Two letters, but only one beat.",
+    how: ["Put the y right behind the first sound, with no vowel in between.", "Say both as one single beat."],
+    mistake: "Making two beats out of it. kyoh is one beat, kee-yoh would be two.",
+    letters: [
+      { id: "kya", letter: "きゃ", twin: "キャ", name: "kyah", word: { jp: "お客さん", kana: "おきゃくさん", romaji: "okyakusan", say: "oh-kyah-koo-sahn", means: "guest, customer" } },
+      { id: "kyu", letter: "きゅ", twin: "キュ", name: "kyoo", word: { jp: "急行", kana: "きゅうこう", romaji: "kyuukou", say: "{kyoo|long}-{koh|long}", means: "express train" } },
+      { id: "kyo", letter: "きょ", twin: "キョ", name: "kyoh", word: { jp: "今日", kana: "きょう", romaji: "kyou", speak: "きょう", say: "{kyoh|long}", means: "today" } },
+      { id: "sha", letter: "しゃ", twin: "シャ", name: "shah", word: { jp: "写真", kana: "しゃしん", romaji: "shashin", say: "shah-sheen", means: "photo" } },
+      { id: "shu", letter: "しゅ", twin: "シュ", name: "shoo", word: { jp: "週末", kana: "しゅうまつ", romaji: "shuumatsu", say: "{shoo|long}-mah-tsoo", means: "weekend" } },
+      { id: "sho", letter: "しょ", twin: "ショ", name: "shoh", word: { jp: "食事", kana: "しょくじ", romaji: "shokuji", say: "shoh-koo-jee", means: "a meal" } },
+      { id: "cha", letter: "ちゃ", twin: "チャ", name: "chah", word: { jp: "茶色", kana: "ちゃいろ", romaji: "chairo", say: "chah-ee-{r|ra}oh", means: "brown" } },
+      { id: "chu", letter: "ちゅ", twin: "チュ", name: "choo", word: { jp: "注文", kana: "ちゅうもん", romaji: "chuumon", say: "{choo|long}-mohn", means: "an order" } },
+      { id: "cho", letter: "ちょ", twin: "チョ", name: "choh", word: { jp: "ちょっと", kana: "ちょっと", romaji: "chotto", say: "choh{t|pause}-toh", means: "a little" } },
+      { id: "nya", letter: "にゃ", twin: "ニャ", name: "nyah", word: { jp: "こんにゃく", kana: "こんにゃく", romaji: "konnyaku", say: "kohn-nyah-koo", means: "konjac, a grey jelly in many stews" } },
+      { id: "nyu", letter: "にゅ", twin: "ニュ", name: "nyoo", word: { jp: "牛乳", kana: "ぎゅうにゅう", romaji: "gyuunyuu", say: "{ghyoo|long}-{nyoo|long}", means: "milk" } },
+      { id: "nyo", letter: "にょ", twin: "ニョ", name: "nyoh" },
+      { id: "hya", letter: "ひゃ", twin: "ヒャ", name: "hyah", word: { jp: "百", kana: "ひゃく", romaji: "hyaku", say: "hyah-koo", means: "a hundred" } },
+      { id: "hyu", letter: "ひゅ", twin: "ヒュ", name: "hyoo" },
+      { id: "hyo", letter: "ひょ", twin: "ヒョ", name: "hyoh", word: { jp: "表", kana: "ひょう", romaji: "hyou", speak: "ひょう", say: "{hyoh|long}", means: "table, chart" } },
+      { id: "mya", letter: "みゃ", twin: "ミャ", name: "myah" },
+      { id: "myu", letter: "みゅ", twin: "ミュ", name: "myoo" },
+      { id: "myo", letter: "みょ", twin: "ミョ", name: "myoh", word: { jp: "名字", kana: "みょうじ", romaji: "myouji", say: "{myoh|long}-jee", means: "family name" } },
+      { id: "rya", letter: "りゃ", twin: "リャ", name: "ryah", strange: true },
+      { id: "ryu", letter: "りゅ", twin: "リュ", name: "ryoo", strange: true, word: { jp: "留学", kana: "りゅうがく", romaji: "ryuugaku", say: "{r|ra}{yoo|long}-gah-koo", means: "studying abroad" } },
+      { id: "ryo", letter: "りょ", twin: "リョ", name: "ryoh", strange: true, word: { jp: "旅行", kana: "りょこう", romaji: "ryokou", say: "{r|ra}yoh-{koh|long}", means: "a trip" } },
+      { id: "gya", letter: "ぎゃ", twin: "ギャ", name: "ghyah", word: { jp: "逆", kana: "ぎゃく", romaji: "gyaku", say: "ghyah-koo", means: "the other way round" } },
+      { id: "gyu", letter: "ぎゅ", twin: "ギュ", name: "ghyoo", word: { jp: "牛肉", kana: "ぎゅうにく", romaji: "gyuuniku", say: "{ghyoo|long}-nee-koo", means: "beef" } },
+      { id: "gyo", letter: "ぎょ", twin: "ギョ", name: "ghyoh", word: { jp: "餃子", kana: "ぎょうざ", romaji: "gyouza", say: "{ghyoh|long}-zah", means: "dumplings" } },
+      { id: "ja", letter: "じゃ", twin: "ジャ", name: "jah", word: { jp: "じゃあ", kana: "じゃあ", romaji: "jaa", say: "{jah|long}", means: "well then" } },
+      { id: "ju", letter: "じゅ", twin: "ジュ", name: "joo", word: { jp: "準備", kana: "じゅんび", romaji: "junbi", say: "joom-bee", means: "getting ready" } },
+      { id: "jo", letter: "じょ", twin: "ジョ", name: "joh", word: { jp: "上手", kana: "じょうず", romaji: "jouzu", speak: "じょうず", say: "{joh|long}-zoo", means: "good at it" } },
+      { id: "bya", letter: "びゃ", twin: "ビャ", name: "byah", word: { jp: "三百", kana: "さんびゃく", romaji: "sanbyaku", say: "sahm-byah-koo", means: "three hundred" } },
+      { id: "byu", letter: "びゅ", twin: "ビュ", name: "byoo" },
+      { id: "byo", letter: "びょ", twin: "ビョ", name: "byoh", word: { jp: "病院", kana: "びょういん", romaji: "byouin", say: "{byoh|long}-een", means: "hospital" } },
+      { id: "pya", letter: "ぴゃ", twin: "ピャ", name: "pyah", word: { jp: "六百", kana: "ろっぴゃく", romaji: "roppyaku", say: "{r|ra}oh{p|pause}-pyah-koo", means: "six hundred" } },
+      { id: "pyu", letter: "ぴゅ", twin: "ピュ", name: "pyoo" },
+      { id: "pyo", letter: "ぴょ", twin: "ピョ", name: "pyoh", word: { jp: "発表", kana: "はっぴょう", romaji: "happyou", say: "hah{p|pause}-{pyoh|long}", means: "a presentation" } },
+    ],
+  },
+];
+
+const PLEASE = { label: "Yes", jp: "はい、お願いします。", kana: "はい、おねがいします", romaji: "hai, onegai shimasu", say: "hah-ee, oh-neh-gah-ee shee-mahss", means: "Yes, please." };
+const NO_THANKS = { label: "No", jp: "大丈夫です。", kana: "だいじょうぶです", romaji: "daijoubu desu", say: "dah-ee-{joh|long}-boo dess", means: "No, thank you." };
 
 export default {
   id: "japanese",
@@ -15,18 +320,18 @@ export default {
   dir: "ltr",
   howToRead: [
     "Read it like English, flat and even. Every beat is the same length, and none is louder.",
-    "AH as in father. EE as in see. OO as in moon. EH as in bed. OH as in go.",
+    "AH as in father. EE as in see. OO as in moon. EH as in bed. OH as in go. GH is the hard g in ghost.",
     "Underlined means English does not have this sound. Tap it to learn it.",
   ],
 
   scene: {
     id: "convenience-store",
     title: "The convenience store",
-    goal: "Find the water, answer the two questions everybody gets at the till, and pay.",
+    goal: "Find the water, answer two questions you often hear at the till, and pay.",
     lines: [
       {
         who: "them",
-        both: { jp: "いらっしゃいませ。", kana: "いらっしゃいませ", romaji: "irasshaimase", say: "ee-{r|ra}ah{s|pause}-shah-ee-mah-seh" },
+        both: { jp: "いらっしゃいませ。", kana: "いらっしゃいませ", romaji: "irasshaimase", say: "ee-{r|ra}ah{sh|pause}-shah-ee-mah-seh" },
         means: "Welcome.",
         tip: "Everybody who walks in hears it. You don't have to answer.",
       },
@@ -34,7 +339,12 @@ export default {
         who: "you",
         both: { jp: "すみません、お水はどこですか。", kana: "すみません、おみずは どこですか", romaji: "sumimasen, omizu wa doko desu ka", say: "soo-mee-mah-sen, oh-mee-zoo wah doh-koh dess kah" },
         means: "Excuse me, where is the water?",
-        tip: "Swap oh-mee-zoo for anything you are looking for. The first word means excuse me and sorry, and it opens any question.",
+        tip: "The first word means excuse me and sorry, and it opens any question.",
+        swaps: [
+          { jp: "トイレ", kana: "トイレ", romaji: "toire", say: "toh-ee-{r|ra}eh", means: "the toilet" },
+          { jp: "傘", kana: "かさ", romaji: "kasa", say: "kah-sah", means: "the umbrellas" },
+          { jp: "ATM", kana: "エーティーエム", romaji: "eetiiemu", speak: "エーティーエム", say: "{eh|long}-{tee|long}-eh-moo", means: "the cash machine" },
+        ],
       },
       {
         who: "them",
@@ -50,10 +360,7 @@ export default {
       },
       {
         who: "you",
-        choices: [
-          { label: "Yes", jp: "はい、お願いします。", kana: "はい、おねがいします", romaji: "hai, onegai shimasu", say: "hah-ee, oh-neh-gah-ee shee-mahss", means: "Yes, please." },
-          { label: "No", jp: "大丈夫です。", kana: "だいじょうぶです", romaji: "daijoubu desu", say: "dah-ee-{joh|long}-boo dess", means: "No, thank you." },
-        ],
+        choices: [PLEASE, NO_THANKS],
         tip: "The no really means it's fine. At a till, people hear it as no, thank you.",
       },
       {
@@ -64,11 +371,8 @@ export default {
       },
       {
         who: "you",
-        choices: [
-          { label: "Yes", jp: "はい、お願いします。", kana: "はい、おねがいします", romaji: "hai, onegai shimasu", say: "hah-ee, oh-neh-gah-ee shee-mahss", means: "Yes, please." },
-          { label: "No", jp: "大丈夫です。", kana: "だいじょうぶです", romaji: "daijoubu desu", say: "dah-ee-{joh|long}-boo dess", means: "No, thank you." },
-        ],
-        tip: "The same two answers again. They carry you through most of the till.",
+        choices: [PLEASE, NO_THANKS],
+        tip: "The same two answers again. They carry you through most of the till. A bag costs a few yen.",
       },
       {
         who: "them",
@@ -80,7 +384,10 @@ export default {
         who: "you",
         both: { jp: "カードでお願いします。", kana: "カードで おねがいします", romaji: "kaado de onegai shimasu", say: "{kah|long}-doh deh oh-neh-gah-ee shee-mahss" },
         means: "By card, please.",
-        tip: "Cash is gen-keen, so gen-keen deh works the same way.",
+        swaps: [
+          { jp: "現金", kana: "げんきん", romaji: "genkin", say: "ghen-keen", means: "cash" },
+          { jp: "これ", kana: "これ", romaji: "kore", say: "koh-{r|ra}eh", means: "with this, while you show it" },
+        ],
       },
       {
         who: "them",
@@ -91,52 +398,529 @@ export default {
     ],
   },
 
+  scenes: [
+    {
+      id: "meeting",
+      title: "Meeting somebody",
+      goal: "Say hello, say who you are, and part as friends.",
+      lines: [
+        {
+          who: "you",
+          both: { jp: "はじめまして。アレックスです。", kana: "はじめまして。アレックスです", romaji: "hajimemashite. arekkusu desu", say: "hah-jee-meh-mahsh-teh. ah-{r|ra}eh{k|pause}-koo-soo dess" },
+          means: "Nice to meet you. I'm Alex.",
+          tip: "The first word is only for the very first time. Then your own name, and dess.",
+        },
+        {
+          who: "them",
+          both: { jp: "はじめまして。田中です。", kana: "はじめまして。たなかです", romaji: "hajimemashite. tanaka desu", say: "hah-jee-meh-mahsh-teh. tah-nah-kah dess" },
+          means: "Nice to meet you. I'm Tanaka.",
+          tip: "People give their family name first. From now on it is Tanaka-san. Add sahn to every name except your own.",
+        },
+        {
+          who: "you",
+          both: { jp: "よろしくお願いします。", kana: "よろしく おねがいします", romaji: "yoroshiku onegai shimasu", say: "yoh-{r|ra}ohsh-koo oh-neh-gah-ee shee-mahss" },
+          means: "I'm glad to know you.",
+          literally: "Please be good to me.",
+          tip: "English has no words for this. Say it after your name, with a small bow.",
+        },
+        {
+          who: "them",
+          both: { jp: "お国はどちらですか。", kana: "おくには どちらですか", romaji: "okuni wa dochira desu ka", say: "oh-koo-nee wah doh-chee-{r|ra}ah dess kah" },
+          means: "Which country are you from?",
+        },
+        {
+          who: "you",
+          both: { jp: "アメリカから来ました。", kana: "アメリカから きました", romaji: "amerika kara kimashita", say: "ah-meh-{r|ra}ee-kah kah-{r|ra}ah kee-mahsh-tah" },
+          means: "I'm from America.",
+          literally: "I came from America.",
+          swaps: [
+            { jp: "カナダ", kana: "カナダ", romaji: "kanada", say: "kah-nah-dah", means: "Canada" },
+            { jp: "イギリス", kana: "イギリス", romaji: "igirisu", say: "ee-ghee-{r|ra}ee-soo", means: "Britain" },
+            { jp: "ドイツ", kana: "ドイツ", romaji: "doitsu", say: "doh-ee-tsoo", means: "Germany" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "日本語、上手ですね。", kana: "にほんご、じょうずですね", romaji: "nihongo, jouzu desu ne", say: "nee-hohn-goh, {joh|long}-zoo dess neh" },
+          means: "Your Japanese is good.",
+          tip: "You will hear it after your very first word. It is a kind way to say: nice that you try.",
+        },
+        {
+          who: "you",
+          both: { jp: "いえいえ、まだまだです。", kana: "いえいえ、まだまだです", romaji: "ieie, madamada desu", say: "ee-eh ee-eh, mah-dah mah-dah dess" },
+          means: "No, no, I still have a long way to go.",
+          tip: "People wave praise away here. This is the line for it.",
+        },
+        {
+          who: "them",
+          both: { jp: "お仕事は何をされていますか。", kana: "おしごとは なにを されていますか", romaji: "oshigoto wa nani o sarete imasu ka", speak: "お仕事は、なにをされていますか。", say: "oh-shee-goh-toh wah nah-nee oh sah-{r|ra}eh-teh ee-mahss kah" },
+          means: "What do you do?",
+          literally: "What are you doing as work?",
+        },
+        {
+          who: "you",
+          choices: [
+            { label: "I study", jp: "学生です。", kana: "がくせいです", romaji: "gakusei desu", say: "gah-koo-{seh|long} dess", means: "I'm a student." },
+            { label: "I work", jp: "会社員です。", kana: "かいしゃいんです", romaji: "kaishain desu", say: "kah-ee-shah-een dess", means: "I work for a company." },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "そうなんですね。いいですね。", kana: "そうなんですね。いいですね", romaji: "sou nan desu ne. ii desu ne", say: "{soh|long} nahn dess neh. {ee|long} dess neh" },
+          means: "I see. That's nice.",
+          tip: "Take both for yourself. Said with a nod, they keep every conversation going.",
+        },
+        {
+          who: "you",
+          both: { jp: "また話しましょう。", kana: "また はなしましょう", romaji: "mata hanashimashou", say: "mah-tah hah-nah-shee-mah-{shoh|long}" },
+          means: "Let's talk again.",
+        },
+        {
+          who: "them",
+          both: { jp: "ぜひ。じゃあ、また。", kana: "ぜひ。じゃあ、また", romaji: "zehi. jaa, mata", say: "zeh-hee. {jah|long}, mah-tah" },
+          means: "I'd love to. See you, then.",
+        },
+      ],
+    },
+    {
+      id: "way",
+      title: "Finding the way",
+      goal: "Ask for a place and follow the answer.",
+      lines: [
+        {
+          who: "you",
+          both: { jp: "すみません、駅はどこですか。", kana: "すみません、えきは どこですか", romaji: "sumimasen, eki wa doko desu ka", say: "soo-mee-mah-sen, eh-kee wah doh-koh dess kah" },
+          means: "Excuse me, where is the station?",
+          tip: "The same question as for the water in the shop. Only one word is new.",
+          swaps: [
+            { jp: "トイレ", kana: "トイレ", romaji: "toire", say: "toh-ee-{r|ra}eh", means: "the toilet" },
+            { jp: "ホテル", kana: "ホテル", romaji: "hoteru", say: "hoh-teh-{r|ra}oo", means: "the hotel" },
+            { jp: "コンビニ", kana: "コンビニ", romaji: "konbini", say: "kohm-bee-nee", means: "the convenience store" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "まっすぐ行ってください。", kana: "まっすぐ いってください", romaji: "massugu itte kudasai", say: "mah{s|pause}-soo-goo ee{t|pause}-teh koo-dah-sah-ee" },
+          means: "Go straight ahead.",
+          tip: "The last word means please. It ends most directions.",
+        },
+        {
+          who: "them",
+          both: { jp: "二つ目の角を右に曲がってください。", kana: "ふたつめの かどを みぎに まがってください", romaji: "futatsume no kado o migi ni magatte kudasai", speak: "ふたつめのかどを、右に曲がってください。", say: "{f|fu}oo-tah-tsoo-meh noh kah-doh oh mee-ghee nee mah-gah{t|pause}-teh koo-dah-sah-ee" },
+          means: "Turn right at the second corner.",
+          tip: "You don't need all of it. Catch one word: mee-ghee is right, hee-dah-ree is left.",
+        },
+        {
+          who: "you",
+          both: { jp: "右ですね。", kana: "みぎですね", romaji: "migi desu ne", say: "mee-ghee dess neh" },
+          means: "Right, yes?",
+          tip: "Say the one word that counts and add dess neh. If you heard it wrong, they will tell you.",
+        },
+        {
+          who: "them",
+          both: { jp: "はい。左側にあります。", kana: "はい。ひだりがわに あります", romaji: "hai. hidarigawa ni arimasu", say: "hah-ee. hee-dah-{r|ra}ee-gah-wah nee ah-{r|ra}ee-mahss" },
+          means: "Yes. Then it is on the left side.",
+        },
+        {
+          who: "you",
+          both: { jp: "歩いて何分ですか。", kana: "あるいて なんぷんですか", romaji: "aruite nanpun desu ka", speak: "あるいて、なんぷんですか。", say: "ah-{r|ra}oo-ee-teh nahm-poon dess kah" },
+          means: "How many minutes on foot?",
+        },
+        {
+          who: "them",
+          both: { jp: "5分くらいです。", kana: "ごふんくらいです", romaji: "gofun kurai desu", say: "goh-{f|fu}oon koo-{r|ra}ah-ee dess" },
+          means: "About five minutes.",
+        },
+        {
+          who: "you",
+          before: "You hold out your phone.",
+          both: { jp: "この地図で教えてください。", kana: "このちずで おしえてください", romaji: "kono chizu de oshiete kudasai", say: "koh-noh chee-zoo deh oh-shee-eh-teh koo-dah-sah-ee" },
+          means: "Please show me on the map.",
+          tip: "This one saves you when the answer was too fast.",
+        },
+        {
+          who: "them",
+          both: { jp: "ここです。", kana: "ここです", romaji: "koko desu", say: "koh-koh dess" },
+          means: "It's here.",
+        },
+        {
+          who: "you",
+          both: { jp: "ありがとうございます。助かりました。", kana: "ありがとうございます。たすかりました", romaji: "arigatou gozaimasu. tasukarimashita", say: "ah-{r|ra}ee-gah-{toh|long} goh-zah-ee-mahss. tahss-kah-{r|ra}ee-mahsh-tah" },
+          means: "Thank you. You really helped me.",
+          literally: "Thank you. I was saved.",
+        },
+        {
+          who: "them",
+          both: { jp: "お気をつけて。", kana: "おきをつけて", romaji: "oki o tsukete", say: "oh-kee oh tsoo-keh-teh" },
+          means: "Take care on your way.",
+        },
+      ],
+    },
+    {
+      id: "eating",
+      title: "Eating out",
+      goal: "Get a table, order something good, and pay.",
+      lines: [
+        {
+          who: "them",
+          both: { jp: "いらっしゃいませ。何名様ですか。", kana: "いらっしゃいませ。なんめいさまですか", romaji: "irasshaimase. nanmei-sama desu ka", say: "ee-{r|ra}ah{sh|pause}-shah-ee-mah-seh. nahm-{meh|long}-sah-mah dess kah" },
+          means: "Welcome. How many of you?",
+          tip: "Not sure what they said? At the door of a restaurant it is nearly always this. Fingers work too.",
+        },
+        {
+          who: "you",
+          both: { jp: "二人です。", kana: "ふたりです", romaji: "futari desu", say: "{f|fu}oo-tah-{r|ra}ee dess" },
+          means: "Two of us.",
+          swaps: [
+            { jp: "一人", kana: "ひとり", romaji: "hitori", speak: "ひとり", say: "hee-toh-{r|ra}ee", means: "just me" },
+            { jp: "三人", kana: "さんにん", romaji: "sannin", say: "sahn-neen", means: "three" },
+            { jp: "四人", kana: "よにん", romaji: "yonin", speak: "よにん", say: "yoh-neen", means: "four" },
+          ],
+        },
+        {
+          who: "you",
+          both: { jp: "英語のメニューはありますか。", kana: "えいごの メニューは ありますか", romaji: "eigo no menyuu wa arimasu ka", say: "{eh|long}-goh noh meh-{nyoo|long} wah ah-{r|ra}ee-mahss kah" },
+          means: "Do you have a menu in English?",
+          tip: "The end of this sentence asks for anything: do you have, is there.",
+        },
+        {
+          who: "them",
+          both: { jp: "すみません、ないんです。", kana: "すみません、ないんです", romaji: "sumimasen, nain desu", say: "soo-mee-mah-sen, nah-een dess" },
+          means: "I'm sorry, we don't.",
+        },
+        {
+          who: "you",
+          both: { jp: "おすすめは何ですか。", kana: "おすすめは なんですか", romaji: "osusume wa nan desu ka", say: "oh-soo-soo-meh wah nahn dess kah" },
+          means: "What do you recommend?",
+          tip: "Look for おすすめ on boards and menus too. It marks what the kitchen is proud of.",
+        },
+        {
+          who: "them",
+          both: { jp: "味噌ラーメンが人気です。", kana: "みそラーメンが にんきです", romaji: "miso raamen ga ninki desu", say: "mee-soh {r|ra}{ah|long}-men gah neen-kee dess" },
+          means: "The miso ramen is popular.",
+        },
+        {
+          who: "you",
+          both: { jp: "じゃあ、それを一つお願いします。", kana: "じゃあ、それを ひとつ おねがいします", romaji: "jaa, sore o hitotsu onegai shimasu", say: "{jah|long}, soh-{r|ra}eh oh hee-toh-tsoo oh-neh-gah-ee shee-mahss" },
+          means: "Then one of those, please.",
+          swaps: [
+            { jp: "これ", kana: "これ", romaji: "kore", say: "koh-{r|ra}eh", means: "this one, while you point" },
+            { jp: "ビール", kana: "ビール", romaji: "biiru", say: "{bee|long}-{r|ra}oo", means: "beer" },
+            { jp: "お水", kana: "おみず", romaji: "omizu", say: "oh-mee-zoo", means: "water" },
+          ],
+        },
+        {
+          who: "you",
+          both: { jp: "お肉なしでできますか。", kana: "おにくなしで できますか", romaji: "oniku nashi de dekimasu ka", say: "oh-nee-koo nah-shee deh deh-kee-mahss kah" },
+          means: "Can you make it without meat?",
+          tip: "nah-shee means without. Careful: the broth can still be made from meat or fish.",
+          swaps: [
+            { jp: "卵", kana: "たまご", romaji: "tamago", say: "tah-mah-goh", means: "egg" },
+            { jp: "豚肉", kana: "ぶたにく", romaji: "butaniku", say: "boo-tah-nee-koo", means: "pork" },
+            { jp: "ネギ", kana: "ネギ", romaji: "negi", say: "neh-ghee", means: "spring onions" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "はい、できますよ。", kana: "はい、できますよ", romaji: "hai, dekimasu yo", say: "hah-ee, deh-kee-mahss yoh" },
+          means: "Yes, we can do that.",
+        },
+        {
+          who: "you",
+          before: "The bowl stands in front of you.",
+          both: { jp: "いただきます。", kana: "いただきます", romaji: "itadakimasu", say: "ee-tah-dah-kee-mahss" },
+          means: "Thank you for the food.",
+          literally: "I humbly receive.",
+          tip: "Most people say it before the first bite, many even when they eat alone.",
+        },
+        {
+          who: "you",
+          both: { jp: "お会計お願いします。", kana: "おかいけい おねがいします", romaji: "okaikei onegai shimasu", say: "oh-kah-ee-{keh|long} oh-neh-gah-ee shee-mahss" },
+          means: "The bill, please.",
+          tip: "In many places you take the slip from your table and pay at the door. There is no tip in Japan.",
+        },
+        {
+          who: "you",
+          before: "You are at the door.",
+          both: { jp: "ごちそうさまでした。", kana: "ごちそうさまでした", romaji: "gochisousama deshita", say: "goh-chee-{soh|long}-sah-mah desh-tah" },
+          means: "That was delicious, thank you.",
+          literally: "It was a feast.",
+          tip: "Say it to the cook on your way out. It makes people smile.",
+        },
+      ],
+    },
+    {
+      id: "train",
+      title: "The train",
+      goal: "Take the right train and get off at the right stop.",
+      lines: [
+        {
+          who: "you",
+          both: { jp: "すみません、この電車は渋谷に行きますか。", kana: "すみません、このでんしゃは しぶやに いきますか", romaji: "sumimasen, kono densha wa shibuya ni ikimasu ka", say: "soo-mee-mah-sen, koh-noh den-shah wah shee-boo-yah nee ee-kee-mahss kah" },
+          means: "Excuse me, does this train go to Shibuya?",
+          swaps: [
+            { jp: "京都", kana: "きょうと", romaji: "kyouto", say: "{kyoh|long}-toh", means: "Kyoto" },
+            { jp: "空港", kana: "くうこう", romaji: "kuukou", say: "{koo|long}-{koh|long}", means: "the airport" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "いいえ、行きません。", kana: "いいえ、いきません", romaji: "iie, ikimasen", say: "{ee|long}-eh, ee-kee-mah-sen" },
+          means: "No, it doesn't.",
+          tip: "Listen to the end of the word: mahss is a yes, mah-sen is a no.",
+        },
+        {
+          who: "you",
+          both: { jp: "何番線ですか。", kana: "なんばんせんですか", romaji: "nanbansen desu ka", say: "nahm-bahn-sen dess kah" },
+          means: "Which platform is it?",
+        },
+        {
+          who: "them",
+          both: { jp: "2番線です。", kana: "にばんせんです", romaji: "nibansen desu", say: "nee-bahn-sen dess" },
+          means: "Platform two.",
+          tip: "Listen for the number in front. The numbers have their own page.",
+        },
+        {
+          who: "them",
+          both: { jp: "新宿で乗り換えてください。", kana: "しんじゅくで のりかえてください", romaji: "shinjuku de norikaete kudasai", say: "sheen-joo-koo deh noh-{r|ra}ee-kah-eh-teh koo-dah-sah-ee" },
+          means: "Change trains at Shinjuku.",
+        },
+        {
+          who: "you",
+          before: "You are on the train.",
+          both: { jp: "次はどこですか。", kana: "つぎは どこですか", romaji: "tsugi wa doko desu ka", say: "tsoo-ghee wah doh-koh dess kah" },
+          means: "What is the next stop?",
+          literally: "Where is next?",
+        },
+        {
+          who: "them",
+          both: { jp: "次は新宿です。", kana: "つぎは しんじゅくです", romaji: "tsugi wa shinjuku desu", say: "tsoo-ghee wah sheen-joo-koo dess" },
+          means: "The next stop is Shinjuku.",
+          tip: "The voice in the train begins the same way: tsoo-ghee wah, and then the name.",
+        },
+        {
+          who: "you",
+          before: "The train is packed, and you stand far from the door.",
+          both: { jp: "すみません、降ります。", kana: "すみません、おります", romaji: "sumimasen, orimasu", speak: "すみません、おります。", say: "soo-mee-mah-sen, oh-{r|ra}ee-mahss" },
+          means: "Excuse me, I'm getting off.",
+          tip: "Say it once, and people make room.",
+        },
+        {
+          who: "you",
+          before: "Later. Your train card is nearly empty, so you stop at a convenience store.",
+          both: { jp: "チャージしたいんですが。", kana: "チャージ したいんですが", romaji: "chaaji shitain desu ga", say: "{chah|long}-jee shee-tah-een dess gah" },
+          means: "I'd like to put money on my card.",
+          tip: "The end leaves the sentence open, which is a polite way to ask. At a station, a machine does it. You need cash for both.",
+        },
+        {
+          who: "them",
+          both: { jp: "おいくらチャージしますか。", kana: "おいくら チャージしますか", romaji: "oikura chaaji shimasu ka", say: "oh-ee-koo-{r|ra}ah {chah|long}-jee shee-mahss kah" },
+          means: "How much would you like to add?",
+          tip: "The first word means how much. In a shop, ee-koo-rah dess kah asks for the price.",
+        },
+        {
+          who: "you",
+          both: { jp: "1,000円お願いします。", kana: "せんえん おねがいします", romaji: "sen en onegai shimasu", say: "sen en oh-neh-gah-ee shee-mahss" },
+          means: "A thousand yen, please.",
+          swaps: [
+            { jp: "2,000円", kana: "にせんえん", romaji: "nisen en", say: "nee-sen en", means: "two thousand yen" },
+            { jp: "3,000円", kana: "さんぜんえん", romaji: "sanzen en", say: "sahn-zen en", means: "three thousand yen" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "はい、どうぞ。", kana: "はい、どうぞ", romaji: "hai, douzo", say: "hah-ee, {doh|long}-zoh" },
+          means: "Here you are.",
+          tip: "The last word also means go ahead and after you.",
+        },
+      ],
+    },
+    {
+      id: "plans",
+      title: "Making plans",
+      goal: "Ask somebody out for coffee and agree on a time and a place.",
+      lines: [
+        {
+          who: "you",
+          both: { jp: "土曜日、空いていますか。", kana: "どようび、あいていますか", romaji: "doyoubi, aite imasu ka", speak: "どようび、あいていますか。", say: "doh-{yoh|long}-bee, ah-ee-teh ee-mahss kah" },
+          means: "Are you free on Saturday?",
+          swaps: [
+            { jp: "明日", kana: "あした", romaji: "ashita", speak: "あした", say: "ahsh-tah", means: "tomorrow" },
+            { jp: "今晩", kana: "こんばん", romaji: "konban", say: "kohm-bahn", means: "tonight" },
+            { jp: "日曜日", kana: "にちようび", romaji: "nichiyoubi", say: "nee-chee-{yoh|long}-bee", means: "on Sunday" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "はい、空いています。", kana: "はい、あいています", romaji: "hai, aite imasu", speak: "はい、あいています。", say: "hah-ee, ah-ee-teh ee-mahss" },
+          means: "Yes, I'm free.",
+        },
+        {
+          who: "you",
+          both: { jp: "一緒にコーヒーを飲みませんか。", kana: "いっしょに コーヒーを のみませんか", romaji: "issho ni koohii o nomimasen ka", say: "ee{sh|pause}-shoh nee {koh|long}-{hee|long} oh noh-mee-mah-sen kah" },
+          means: "Would you like to have a coffee together?",
+          tip: "mah-sen kah is a soft way to invite. It leaves room for a no.",
+          swaps: [
+            { jp: "ご飯を食べませんか", kana: "ごはんを たべませんか", romaji: "gohan o tabemasen ka", say: "goh-hahn oh tah-beh-mah-sen kah", means: "eat something" },
+            { jp: "散歩しませんか", kana: "さんぽ しませんか", romaji: "sanpo shimasen ka", say: "sahm-poh shee-mah-sen kah", means: "go for a walk" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "いいですね。何時にしますか。", kana: "いいですね。なんじに しますか", romaji: "ii desu ne. nanji ni shimasu ka", say: "{ee|long} dess neh. nahn-jee nee shee-mahss kah" },
+          means: "Sounds good. What time?",
+        },
+        {
+          who: "you",
+          both: { jp: "3時はどうですか。", kana: "さんじは どうですか", romaji: "sanji wa dou desu ka", say: "sahn-jee wah {doh|long} dess kah" },
+          means: "How about three?",
+          swaps: [
+            { jp: "1時", kana: "いちじ", romaji: "ichiji", say: "ee-chee-jee", means: "one" },
+            { jp: "6時半", kana: "ろくじはん", romaji: "rokuji han", say: "{r|ra}oh-koo-jee hahn", means: "half past six" },
+            { jp: "7時", kana: "しちじ", romaji: "shichiji", say: "shee-chee-jee", means: "seven" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "3時はちょっと…。", kana: "さんじは ちょっと…", romaji: "sanji wa chotto", say: "sahn-jee wah choh{t|pause}-toh" },
+          means: "Three is a bit difficult.",
+          literally: "Three is a little.",
+          tip: "The sentence stops there on purpose. This is how people say no. Don't ask why, offer another time.",
+        },
+        {
+          who: "you",
+          both: { jp: "じゃあ、4時はどうですか。", kana: "じゃあ、よじは どうですか", romaji: "jaa, yoji wa dou desu ka", say: "{jah|long}, yoh-jee wah {doh|long} dess kah" },
+          means: "Then how about four?",
+        },
+        {
+          who: "them",
+          both: { jp: "4時なら大丈夫です。", kana: "よじなら だいじょうぶです", romaji: "yoji nara daijoubu desu", say: "yoh-jee nah-{r|ra}ah dah-ee-{joh|long}-boo dess" },
+          means: "Four works for me.",
+          tip: "At the till this word was a no, thank you. Here it is a yes. It always means it's fine.",
+        },
+        {
+          who: "you",
+          both: { jp: "駅の前で会いましょう。", kana: "えきの まえで あいましょう", romaji: "eki no mae de aimashou", say: "eh-kee noh mah-eh deh ah-ee-mah-{shoh|long}" },
+          means: "Let's meet in front of the station.",
+        },
+        {
+          who: "them",
+          both: { jp: "わかりました。楽しみにしています。", kana: "わかりました。たのしみに しています", romaji: "wakarimashita. tanoshimi ni shite imasu", say: "wah-kah-{r|ra}ee-mahsh-tah. tah-noh-shee-mee nee shteh ee-mahss" },
+          means: "All right. I'm looking forward to it.",
+        },
+        {
+          who: "you",
+          both: { jp: "私もです。じゃあ、土曜日に。", kana: "わたしもです。じゃあ、どようびに", romaji: "watashi mo desu. jaa, doyoubi ni", say: "wah-tah-shee moh dess. {jah|long}, doh-{yoh|long}-bee nee" },
+          means: "Me too. See you on Saturday.",
+        },
+      ],
+    },
+    {
+      id: "pharmacy",
+      title: "The pharmacy",
+      goal: "Say what hurts and understand how to take the medicine.",
+      lines: [
+        {
+          who: "you",
+          both: { jp: "すみません、頭が痛いんですが。", kana: "すみません、あたまが いたいんですが", romaji: "sumimasen, atama ga itain desu ga", say: "soo-mee-mah-sen, ah-tah-mah gah ee-tah-een dess gah" },
+          means: "Excuse me, my head hurts.",
+          tip: "Lost the word? Point at the place and say only ee-tah-ee.",
+          swaps: [
+            { jp: "お腹", kana: "おなか", romaji: "onaka", say: "oh-nah-kah", means: "my stomach" },
+            { jp: "喉", kana: "のど", romaji: "nodo", say: "noh-doh", means: "my throat" },
+            { jp: "歯", kana: "は", romaji: "ha", say: "hah", means: "my tooth" },
+            { jp: "腰", kana: "こし", romaji: "koshi", say: "koh-shee", means: "my lower back" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "いつからですか。", kana: "いつからですか", romaji: "itsu kara desu ka", say: "ee-tsoo kah-{r|ra}ah dess kah" },
+          means: "Since when?",
+        },
+        {
+          who: "you",
+          both: { jp: "昨日からです。", kana: "きのうからです", romaji: "kinou kara desu", speak: "きのうからです。", say: "kee-{noh|long} kah-{r|ra}ah dess" },
+          means: "Since yesterday.",
+          swaps: [
+            { jp: "今朝", kana: "けさ", romaji: "kesa", speak: "けさ", say: "keh-sah", means: "this morning" },
+            { jp: "3日前", kana: "みっかまえ", romaji: "mikka mae", say: "mee{k|pause}-kah mah-eh", means: "three days ago" },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "熱はありますか。", kana: "ねつは ありますか", romaji: "netsu wa arimasu ka", say: "neh-tsoo wah ah-{r|ra}ee-mahss kah" },
+          means: "Do you have a fever?",
+        },
+        {
+          who: "you",
+          choices: [
+            { label: "Yes", jp: "はい、少しあります。", kana: "はい、すこし あります", romaji: "hai, sukoshi arimasu", say: "hah-ee, soo-koh-shee ah-{r|ra}ee-mahss", means: "Yes, a little." },
+            { label: "No", jp: "いいえ、ありません。", kana: "いいえ、ありません", romaji: "iie, arimasen", say: "{ee|long}-eh, ah-{r|ra}ee-mah-sen", means: "No, I don't." },
+          ],
+        },
+        {
+          who: "them",
+          both: { jp: "アレルギーはありますか。", kana: "アレルギーは ありますか", romaji: "arerugii wa arimasu ka", say: "ah-{r|ra}eh-{r|ra}oo-{ghee|long} wah ah-{r|ra}ee-mahss kah" },
+          means: "Do you have any allergies?",
+          tip: "It comes from the same word as allergy, only with a hard g.",
+        },
+        {
+          who: "you",
+          choices: [
+            { label: "No", jp: "いいえ、ありません。", kana: "いいえ、ありません", romaji: "iie, arimasen", say: "{ee|long}-eh, ah-{r|ra}ee-mah-sen", means: "No, none." },
+            { label: "Yes", jp: "はい、ペニシリンです。", kana: "はい、ペニシリンです", romaji: "hai, penishirin desu", say: "hah-ee, peh-nee-shee-{r|ra}een dess", means: "Yes, penicillin." },
+          ],
+          tip: "Have a real allergy? Learn its Japanese name before you travel, and carry it in writing.",
+        },
+        {
+          who: "them",
+          both: { jp: "1日3回、食後に飲んでください。", kana: "いちにち さんかい、しょくごに のんでください", romaji: "ichinichi sankai, shokugo ni nonde kudasai", speak: "いちにち、さんかい、食後に飲んでください。", say: "ee-chee-nee-chee sahn-kah-ee, shoh-koo-goh nee nohn-deh koo-dah-sah-ee" },
+          means: "Take it three times a day, after meals.",
+        },
+        {
+          who: "you",
+          both: { jp: "1回に何錠ですか。", kana: "いっかいに なんじょうですか", romaji: "ikkai ni nanjou desu ka", speak: "いっかいに、なんじょうですか。", say: "ee{k|pause}-kah-ee nee nahn-{joh|long} dess kah" },
+          means: "How many tablets each time?",
+        },
+        {
+          who: "them",
+          both: { jp: "2錠です。", kana: "にじょうです", romaji: "nijou desu", speak: "にじょうです。", say: "nee-{joh|long} dess" },
+          means: "Two tablets.",
+          tip: "Ask them to write it on the box. Then you have it at home too.",
+        },
+        {
+          who: "you",
+          both: { jp: "わかりました。ありがとうございます。", kana: "わかりました。ありがとうございます", romaji: "wakarimashita. arigatou gozaimasu", say: "wah-kah-{r|ra}ee-mahsh-tah. ah-{r|ra}ee-gah-{toh|long} goh-zah-ee-mahss" },
+          means: "I understand. Thank you.",
+        },
+        {
+          who: "them",
+          both: { jp: "お大事に。", kana: "おだいじに", romaji: "odaiji ni", say: "oh-dah-ee-jee nee" },
+          means: "Get well soon.",
+          tip: "You hear it only when you are ill or hurt. A small nod is a good answer.",
+        },
+      ],
+    },
+  ],
+
   stuck: [
     { both: { jp: "すみません、わかりません。", kana: "すみません、わかりません", romaji: "sumimasen, wakarimasen", say: "soo-mee-mah-sen, wah-kah-{r|ra}ee-mah-sen" }, means: "Sorry, I don't understand." },
     { both: { jp: "もう一度お願いします。", kana: "もういちど おねがいします", romaji: "mou ichido onegai shimasu", say: "{moh|long} ee-chee-doh oh-neh-gah-ee shee-mahss" }, means: "One more time, please." },
     { both: { jp: "ゆっくりお願いします。", kana: "ゆっくり おねがいします", romaji: "yukkuri onegai shimasu", say: "yoo{k|pause}-koo-{r|ra}ee oh-neh-gah-ee shee-mahss" }, means: "Slowly, please." },
+    { both: { jp: "書いてください。", kana: "かいてください", romaji: "kaite kudasai", say: "kah-ee-teh koo-dah-sah-ee" }, means: "Please write it down.", note: "Good for a price, a time or an address." },
+    { both: { jp: "これは日本語で何と言いますか。", kana: "これは にほんごで なんと いいますか", romaji: "kore wa nihongo de nan to iimasu ka", speak: "これは日本語で、なんといいますか。", say: "koh-{r|ra}eh wah nee-hohn-goh deh nahn toh {ee|long}-mahss kah" }, means: "How do you say this in Japanese?", note: "Point at the thing while you ask." },
+    { both: { jp: "英語は話せますか。", kana: "えいごは はなせますか", romaji: "eigo wa hanasemasu ka", say: "{eh|long}-goh wah hah-nah-seh-mahss kah" }, means: "Do you speak English?" },
   ],
 
-  lettersTitle: "The five sounds behind everything",
-  lettersWhy: "Almost every Japanese letter is one of these five with another sound in front: k and ah make か, kah. Get these right and the rest is easy.",
-  letters: [
-    {
-      id: "a", letter: "あ", twin: "ア", name: "ah", short: "Open",
-      how: ["Say the a in father.", "Make it short and stop."],
-      mistake: "Stretching it. One beat, then done.",
-      word: { jp: "雨", kana: "あめ", romaji: "ame", say: "ah-meh", means: "rain" },
-    },
-    {
-      id: "i", letter: "い", twin: "イ", name: "ee", short: "The small smile",
-      how: ["Say the ee in see.", "Make it short, with your lips a little wide."],
-      mistake: "Saying the i in sit. It is always ee.",
-      word: { jp: "犬", kana: "いぬ", romaji: "inu", say: "ee-noo", means: "dog" },
-    },
-    {
-      id: "u", letter: "う", twin: "ウ", name: "oo", short: "Lazy lips",
-      how: ["Say the oo in moon.", "Now say it again without pushing your lips forward.", "Keep them flat and relaxed."],
-      mistake: "Making a round kiss with your lips. That is the English one.",
-      word: { jp: "海", kana: "うみ", romaji: "umi", say: "oo-mee", means: "sea" },
-    },
-    {
-      id: "e", letter: "え", twin: "エ", name: "eh", short: "Short and plain",
-      how: ["Say the e in bed.", "Stop before it turns into anything else."],
-      mistake: "Letting it slide into the ay in day.",
-      word: { jp: "駅", kana: "えき", romaji: "eki", say: "eh-kee", means: "station" },
-    },
-    {
-      id: "o", letter: "お", twin: "オ", name: "oh", short: "Round and still",
-      how: ["Start the o in go.", "Stop halfway. Your lips do not move."],
-      mistake: "The English o ends in a small w. Cut that part off.",
-      word: { jp: "お茶", kana: "おちゃ", romaji: "ocha", say: "oh-chah", means: "tea" },
-    },
+  lettersTitle: "The Japanese letters",
+  lettersWhy: "There are two alphabets with exactly the same sounds. The round one, hiragana, is for Japanese words. The sharp one, katakana, is for foreign words, so menus are full of it. Every letter is one beat. The third kind, kanji, are the picture signs in the lines. You pick those up word by word.",
+  alphabets: [
+    { id: "letter", name: "Hiragana, the round ones" },
+    { id: "twin", name: "Katakana, the sharp ones" },
   ],
+  letterGroups,
+  letters: letterGroups.flatMap((group) => group.letters),
   sounds: [
-    {
-      id: "ra", letter: "ら", name: "The quick tap", short: "Not an R, not an L",
-      how: ["Say butter the fast American way, and feel your tongue in the middle.", "That one quick tap behind your top teeth is the sound.", "Tap once and move on."],
-      mistake: "Curling your tongue back for an English r.",
-    },
     {
       id: "long", letter: "う", name: "Two beats", short: "Hold it",
       how: ["Keep the sound going for two beats, not one.", "Do not make it louder or higher, only longer."],
@@ -147,13 +931,44 @@ export default {
       id: "pause", letter: "っ", name: "The silent beat", short: "Wait for it",
       how: ["Get your mouth ready for the next sound.", "Hold still for one silent beat.", "Then let go."],
       mistake: "Rushing over it. kee-teh means come here, and with the silent beat in the middle it is a stamp.",
-    },
-    {
-      id: "fu", letter: "ふ", name: "The soft blow", short: "Between f and h",
-      how: ["Blow softly through both lips, as if you were cooling soup.", "Your teeth do not touch your lip."],
-      mistake: "Biting your lip for an English f.",
+      also: "In front of s and sh it is not quite silent. Hold the hiss for one beat.",
     },
   ],
+
+  numbers: {
+    title: "Numbers",
+    why: "For prices, times and platforms. You mostly see the figures you know, and the signs in small restaurants.",
+    list: [
+      { n: "0", sign: "〇", jp: "ゼロ", kana: "ゼロ", romaji: "zero", say: "zeh-{r|ra}oh" },
+      { n: "1", sign: "一", jp: "一", kana: "いち", romaji: "ichi", speak: "いち", say: "ee-chee" },
+      { n: "2", sign: "二", jp: "二", kana: "に", romaji: "ni", speak: "に", say: "nee" },
+      { n: "3", sign: "三", jp: "三", kana: "さん", romaji: "san", speak: "さん", say: "sahn" },
+      { n: "4", sign: "四", jp: "四", kana: "よん", romaji: "yon", speak: "よん", say: "yohn" },
+      { n: "5", sign: "五", jp: "五", kana: "ご", romaji: "go", speak: "ご", say: "goh" },
+      { n: "6", sign: "六", jp: "六", kana: "ろく", romaji: "roku", speak: "ろく", say: "{r|ra}oh-koo" },
+      { n: "7", sign: "七", jp: "七", kana: "なな", romaji: "nana", speak: "なな", say: "nah-nah" },
+      { n: "8", sign: "八", jp: "八", kana: "はち", romaji: "hachi", speak: "はち", say: "hah-chee" },
+      { n: "9", sign: "九", jp: "九", kana: "きゅう", romaji: "kyuu", speak: "きゅう", say: "{kyoo|long}" },
+      { n: "10", sign: "十", jp: "十", kana: "じゅう", romaji: "juu", speak: "じゅう", say: "{joo|long}" },
+      { n: "11", sign: "十一", jp: "十一", kana: "じゅういち", romaji: "juuichi", speak: "じゅういち", say: "{joo|long}-ee-chee" },
+      { n: "20", sign: "二十", jp: "二十", kana: "にじゅう", romaji: "nijuu", speak: "にじゅう", say: "nee-{joo|long}" },
+      { n: "50", sign: "五十", jp: "五十", kana: "ごじゅう", romaji: "gojuu", speak: "ごじゅう", say: "goh-{joo|long}" },
+      { n: "100", sign: "百", jp: "百", kana: "ひゃく", romaji: "hyaku", speak: "ひゃく", say: "hyah-koo" },
+      { n: "300", sign: "三百", jp: "三百", kana: "さんびゃく", romaji: "sanbyaku", speak: "さんびゃく", say: "sahm-byah-koo" },
+      { n: "600", sign: "六百", jp: "六百", kana: "ろっぴゃく", romaji: "roppyaku", speak: "ろっぴゃく", say: "{r|ra}oh{p|pause}-pyah-koo" },
+      { n: "800", sign: "八百", jp: "八百", kana: "はっぴゃく", romaji: "happyaku", speak: "はっぴゃく", say: "hah{p|pause}-pyah-koo" },
+      { n: "1000", sign: "千", jp: "千", kana: "せん", romaji: "sen", speak: "せん", say: "sen" },
+      { n: "3000", sign: "三千", jp: "三千", kana: "さんぜん", romaji: "sanzen", speak: "さんぜん", say: "sahn-zen" },
+      { n: "10000", sign: "一万", jp: "一万", kana: "いちまん", romaji: "ichiman", speak: "いちまん", say: "ee-chee-mahn" },
+    ],
+    tips: [
+      "They stack like blocks. 25 is nee-joo goh: two tens, five.",
+      "300, 600 and 800 change their sound a little. The other hundreds are regular.",
+      "For the time, put jee behind the number. Three of them are special: yoh-jee is four, shee-chee-jee is seven, koo-jee is nine.",
+      "Ten thousand has its own word, mahn. So 20000 is two mahn: nee-mahn.",
+      "For things you order, count like this: hee-toh-tsoo is one, foo-tah-tsoo is two, meet-tsoo is three.",
+    ],
+  },
 
   voice: {
     startsOn: true,

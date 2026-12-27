@@ -1,0 +1,62 @@
+/* The colors of the small drawings in js/pictures.js, by day and by night.
+
+   Every shape in a drawing has one class, and the class says its color. A line and a light take the same colors.
+   The drawing fills the box around it, so the page decides the size and the round corners. */
+
+.p-picture {
+  display: block; width: 100%; height: 100%; forced-color-adjust: none;
+  /* Japan, in the evening */
+  --p-night-high: #24357c; --p-night-low: #5a6cc0; --p-far: #1a2660; --p-pole: #131b47; --p-frame: #35406f; --p-ground: #2a315c; --p-curb: #6d78b4; --p-platform: #3a4478;
+  --p-star: 0.5; --p-shine: 0.62; --p-spill: 0.34; --p-inside: #fff4cb; --p-train: #eaf0ff; --p-train-low: #b9c6ec;
+  /* Damascus, by day */
+  --p-day-high: #8fcbe0; --p-day-low: #eef3df; --p-sun: #fff6cf; --p-hill: #c5b58e;
+  --p-stone: #ecdcb8; --p-stone-b: #dcc08f; --p-stone-c: #e2cda0; --p-stone-light: #f6ecd3; --p-basalt: #55504c; --p-joint: #c3a673;
+  --p-street: #8b857c; --p-street-low: #726c64; --p-road: #6d6963; --p-road-low: #4c4945; --p-curb-day: #cfc4ab; --p-floor: #d9cdb2; --p-dark: #4a3222;
+  --p-white: #fffdf6; --p-cloth: #2aa7a4; --p-cloth-low: #1d8583; --p-leaf: #3f7d3a; --p-stem: #5d5a2f; --p-glass-dark: #35505e; --p-glass-high: #b9d5dc; --p-taxi: #f6c22c; --p-taxi-low: #cf9516; --p-iron: #3d332b;
+}
+@media (prefers-color-scheme: dark) {
+  .p-picture {
+    --p-night-high: #070b24; --p-night-low: #1c2a66; --p-far: #0a1033; --p-pole: #03061a; --p-frame: #27315f; --p-ground: #12173a; --p-curb: #3c4680; --p-platform: #2c3770;
+    --p-star: 0.95; --p-shine: 0.56; --p-spill: 0.4; --p-inside: #fbeab8; --p-train: #c3cdee; --p-train-low: #8d9cd0;
+    --p-day-high: #1f4a5c; --p-day-low: #b08d5f; --p-sun: #ffdf8f; --p-hill: #5c5140;
+    --p-stone: #7d6f5a; --p-stone-b: #695b48; --p-stone-c: #726350; --p-stone-light: #a08f73; --p-basalt: #2a2725; --p-joint: #51463a;
+    --p-street: #35322f; --p-street-low: #242220; --p-road: #2f2d2b; --p-road-low: #1a1918; --p-curb-day: #6b6252; --p-floor: #5f5646; --p-dark: #3a2416;
+    --p-white: #efe8d6; --p-cloth: #14605f; --p-cloth-low: #0d4746; --p-leaf: #2f6636; --p-stem: #45431f; --p-glass-dark: #1c2d36; --p-glass-high: #7fa0aa; --p-taxi: #dba821; --p-taxi-low: #a87710; --p-iron: #1e1814;
+  }
+}
+
+.p-picture [class^="p-"] { fill: currentColor; }
+.p-picture .p-line { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.p-picture stop { stop-color: currentColor; }
+
+/* light */
+.p-night-high { color: var(--p-night-high); } .p-night-low { color: var(--p-night-low); } .p-day-high { color: var(--p-day-high); } .p-day-low { color: var(--p-day-low); }
+.p-shine { color: #ffe9a0; stop-opacity: var(--p-shine); } .p-gone { stop-opacity: 0; } .p-spill { color: #ffe9a0; opacity: var(--p-spill); } .p-star { color: #ffffff; opacity: var(--p-star); }
+.p-lamp { color: #fff0b0; } .p-lit { color: #ffd98a; } .p-warm { color: #ffd27a; } .p-inside { color: var(--p-inside); } .p-tube { color: #ffffff; } .p-sun { color: var(--p-sun); }
+.p-red-glow { color: #ff6b6b; opacity: 0.35; } .p-go { color: #4fe0a0; } .p-steam { color: #ffffff; opacity: 0.75; }
+
+/* the same in both places */
+.p-red { color: #d9415a; } .p-red-low { color: #a92c46; } .p-pink { color: #f29bb7; } .p-orange { color: #f39a3d; } .p-mustard { color: #e8b23a; } .p-mustard-low { color: #bd8a1f; }
+.p-tea { color: #4c9a62; } .p-water { color: #58a9e8; } .p-milk { color: #ffffff; } .p-cobalt { color: #1f4fb0; } .p-cobalt-low { color: #163b86; } .p-turquoise { color: #2aa7a4; } .p-turquoise-low { color: #1c7d7b; }
+.p-medicine { color: #12834f; } .p-leaf { color: var(--p-leaf); } .p-white { color: var(--p-white); }
+.p-wood { color: #a87645; } .p-wood-low { color: #7d5430; } .p-wood-high { color: #c08d58; }
+.p-hair { color: #2b2233; } .p-shoe { color: #1b1a22; } .p-skin { color: #f0c49b; } .p-skin-b { color: #d79f70; }
+
+/* Japan */
+.p-far { color: var(--p-far); } .p-pole { color: var(--p-pole); } .p-frame { color: var(--p-frame); } .p-ground { color: var(--p-ground); } .p-curb { color: var(--p-curb); } .p-platform { color: var(--p-platform); }
+.p-trim { color: #e8437a; } .p-counter { color: #7c8fd6; } .p-counter-high { color: #a9b8ec; } .p-shelf { color: #b9a878; } .p-screen { color: #a9cdf5; } .p-navy { color: #24357c; } .p-stone-blue { color: #7f8fc9; } .p-sign-blue { color: #2f6fd0; }
+.p-stripe { color: #dfe6fb; } .p-nori { color: #1e2b3c; } .p-noodle { color: #f7d774; } .p-stall { color: #c0652c; } .p-soy { color: #4a2320; } .p-coffee { color: #6b3f26; } .p-day { color: #b8c4ea; }
+.p-train { color: var(--p-train); } .p-train-low { color: var(--p-train-low); } .p-guide { color: #e3b52e; } .p-guide-dot { color: #f8dc7c; }
+
+/* Damascus */
+.p-stone { color: var(--p-stone); } .p-stone-b { color: var(--p-stone-b); } .p-stone-c { color: var(--p-stone-c); } .p-stone-light { color: var(--p-stone-light); } .p-basalt { color: var(--p-basalt); } .p-joint { color: var(--p-joint); }
+.p-street { color: var(--p-street); } .p-street-low { color: var(--p-street-low); } .p-road { color: var(--p-road); } .p-road-low { color: var(--p-road-low); } .p-curb-day { color: var(--p-curb-day); } .p-floor { color: var(--p-floor); } .p-rose-stone { color: #b5654a; } .p-hill { color: var(--p-hill); } .p-dark { color: var(--p-dark); }
+.p-green { color: #17694f; } .p-green-high { color: #2f8d6c; } .p-iron { color: var(--p-iron); } .p-stem { color: var(--p-stem); } .p-flower { color: #ffffff; } .p-brass { color: #d9a840; } .p-brass-low { color: #a87a22; } .p-copper { color: #c9773a; } .p-copper-low { color: #96522a; }
+.p-red-warm { color: #c23f30; } .p-olive { color: #7c8a3a; } .p-kebab { color: #8a4a2b; } .p-label { color: #fffdf6; opacity: 0.7; } .p-water-day { color: #8fcdf0; } .p-spring { color: #e4f5fb; } .p-rose { color: #f0d3cd; }
+.p-taxi { color: var(--p-taxi); } .p-taxi-low { color: var(--p-taxi-low); } .p-tire { color: #26231f; } .p-glass-dark { color: var(--p-glass-dark); } .p-glass-high { color: var(--p-glass-high); }
+.p-cloth { color: var(--p-cloth); } .p-cloth-low { color: var(--p-cloth-low); } .p-bread { color: #ecc98d; } .p-bread-high { color: #f6deb0; } .p-bread-low { color: #cf9d58; } .p-hummus { color: #ecd3a0; } .p-olive-oil { color: #b9a02c; }
+.p-glass { color: #ffffff; opacity: 0.6; } .p-tea-red { color: #a8431f; } .p-terracotta { color: #b9663f; } .p-terracotta-low { color: #96502f; }
+
+/* the signs */
+.p-koban { font: 800 12.5px var(--japanese); letter-spacing: 3px; } .p-noren { font: 800 17px var(--japanese); } .p-kusuri { font: 800 16px var(--japanese); }
+.p-saydaliyye { font: 700 16px var(--arabic); letter-spacing: 0; }

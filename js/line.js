@@ -6,11 +6,18 @@ export function versionOf(line, people) {
   return line[line.who === "them" ? people.hear : people.say] ?? line.man ?? line.woman;
 }
 
+// The same for a line with several answers: the picked one, or the first.
+export const answerOf = (line, people, picked) => (line.choices ? line.choices[picked] ?? line.choices[0] : versionOf(line, people));
+
+// An answer has a meaning of its own. Everywhere else the line has it.
+export const meansOf = (line, version) => version.means ?? line.means;
+
 // The real writing.
 export const writingOf = (version) => version.ar ?? version.jp;
 
-// What a voice reads. Arabic has a line with vowel marks for that. In Japanese it is the real writing,
-// and the simple letters where the line has a number, so no voice can choose another way to read it.
+// What a voice reads. Arabic has a line with vowel marks for that, and so has a Japanese word that is not in
+// Japanese letters. Otherwise Japanese is read from the real writing, and from the simple letters where the
+// line has a number, so no voice can choose another way to read it.
 export const spokenOf = (version) => version.speak ?? (/[0-9]/.test(version.jp) ? version.kana : version.jp);
 
 // Cuts a pronunciation into words, beats and pieces. A piece with a card is a sound English does not have:
@@ -24,4 +31,12 @@ export function readSay(say) {
     const letters = pieces.map((piece) => piece.letters).join("");
     return { pieces, loud: /[A-Z]/.test(letters) && !/[a-z]/.test(letters) };
   }));
+}
+
+// A hint for somebody who wants to say a line without looking: the first word of it. When the line is one
+// word, the first beat. When it is one beat, there is nothing to hint at.
+export function hintOf(say) {
+  const words = say.split(" ").filter(Boolean);
+  const [first, ...more] = words.length > 1 ? words : words[0].split("-");
+  return more.length ? first.replace(/[.,?]+$/, "") : "";
 }

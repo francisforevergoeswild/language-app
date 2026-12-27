@@ -190,3 +190,9 @@ export const SIGNS = { japanese: crop(konbini, "0 21 390 128"), arabic: crop(duk
 const DOTS = `<pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" class="k-guide"/><circle cx="6.5" cy="6.5" r="3" class="k-guide-dot"/></pattern>`;
 const strip = (pattern, id) => () => `<svg class="strip" width="100%" height="13"><defs>${pattern}</defs><rect width="100%" height="13" fill="url(#${id})"/></svg>`;
 export const STRIPS = { japanese: strip(DOTS, "dots"), arabic: strip(TILE, "tile") };
+
+// An empty sign of each shop, for one big letter: a box of light in Japan, a plate with a frame of tiles in Damascus.
+const lightBox = () => `<svg viewBox="0 0 221 221">${box(6, 6, 209, 209, "k-roof", `rx="16"`)}${box(12, 12, 197, 197, "k-sign", `rx="11"`)}${box(12, 186, 197, 8, "k-trim")}</svg>`;
+const plate = () => `<svg viewBox="0 0 221 221"><defs>${TILE}</defs>${box(0, 0, 221, 221, "d-joint", `rx="3"`)}<rect x="1.5" y="1.5" width="218" height="218" fill="url(#tile)"/>`
+  + `${box(24.5, 24.5, 172, 172, "d-turquoise")}${box(28, 28, 165, 165, "d-white")}</svg>`;
+export const BOARDS = { japanese: lightBox, arabic: plate };

@@ -1,38 +1,24 @@
-// The letters of a language, one card each.
+// All letters of a language, group by group.
 
-import { letterCard, soundNote, topBar } from "../parts.js";
+import { groupsOf } from "../languages.js";
+import { hasStrange, letterTiles, topBar } from "../parts.js";
+import { to } from "../route.js";
 import { T } from "../texts.js";
-import { el, heading, present, sentence, writing } from "../ui.js";
+import { el, heading, icon, link, sentence } from "../ui.js";
 
-export function letters(app, { language, letter }) {
-  const note = el("div");
-  const cards = language.letters.map((one) => ({
-    one,
-    body: el("div", { className: "letter-body" }),
-    name: el("h2", { tabindex: "-1" }, writing(language, one.letter, { className: "big-letter" }),
-      el("span", { className: "names" }, el("span", {}, one.name), el("small", {}, one.short))),
-  }));
-  function refresh() {
-    note.replaceChildren(...present([soundNote(app, language)]));
-    for (const { one, body } of cards) body.replaceChildren(...present([letterCard(app, language, one)]));
-  }
-  refresh();
+export function letters(app, { language }) {
+  const section = (group) => el("section", { className: "panel letter-group" },
+    el("h2", {}, el("a", { href: to.letters(language, group) }, el("span", {}, group.title), icon("open"))),
+    group.why && el("p", {}, sentence(language, group.why)),
+    letterTiles(language, group.letters));
   return {
     title: language.lettersTitle,
-    refresh,
-    // Somebody tapped one letter on the page before.
-    arrive() {
-      const wanted = cards.find(({ one }) => one === letter);
-      if (!wanted) return false;
-      wanted.name.closest("article").scrollIntoView({ block: "start" });
-      wanted.name.focus({ preventScroll: true });
-      return true;
-    },
     node: el("div", { className: "screen" },
       topBar(app, language),
       heading(language.lettersTitle),
       el("p", { className: "intro" }, sentence(language, language.lettersWhy)),
-      note,
-      el("div", { className: "letter-list" }, cards.map(({ name, body }) => el("article", { className: "panel letter" }, name, body)))),
+      hasStrange(language, language.letters) && el("p", { className: "legend" }, T.letters.legend),
+      link(T.round.title, to.round(language), { kind: "main" }),
+      el("div", { className: "letter-list" }, groupsOf(language).map(section))),
   };
 }

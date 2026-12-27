@@ -50,7 +50,8 @@ export const writing = (language, text, { tag = "span", className = "" } = {}) =
   el(tag, { lang: language.lang, dir: language.dir, className: `writing ${className}`.trim() }, text);
 
 // An English sentence that may hold a few letters of another language, like "ض is the same trick with a d".
-const OTHER_LETTERS = /((?:[\u0600-\u06ff\u200d]|[\u3041-\u30ff\u4e00-\u9fff])+)/;
+// Words that stand next to each other stay in one piece, or Arabic words would come out in the wrong order.
+const OTHER_LETTERS = /([\u0600-\u06ff\u200d\u3041-\u30ff\u4e00-\u9fff]+(?: +[\u0600-\u06ff\u200d\u3041-\u30ff\u4e00-\u9fff]+)*)/;
 export const sentence = (language, text) => text.split(OTHER_LETTERS).filter(Boolean)
   .map((piece) => (OTHER_LETTERS.test(piece) ? writing(language, piece) : piece));
 
@@ -70,3 +71,12 @@ export function endGlide() {
 }
 // A finger or a wheel takes over.
 export const dropGlide = () => { glide = null; };
+
+// Scrolls just far enough that the whole of something new stands above the bar at the bottom. What is taller
+// than the screen starts at the top.
+export function bringIntoSight(item, bar) {
+  const { top, bottom } = item.getBoundingClientRect();
+  const floor = getComputedStyle(bar).position === "sticky" ? window.innerHeight - bar.offsetHeight : window.innerHeight;
+  const far = Math.min(bottom + 16 - floor, top - 16);
+  if (far > 0) glideBy(far);
+}

@@ -51,7 +51,7 @@ button, input { font: inherit; color: inherit; }
 button, a, label, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 a { color: var(--accent); font-weight: 650; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-h1:focus, h2:focus, li:focus { outline: none; }
+h1:focus, h2:focus, li:focus, section:focus, div:focus { outline: none; }
 .only-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .slow-start { max-width: 34rem; margin: 20vh auto 0; padding: 0 1.25rem; }
 .icon { flex: none; width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -68,14 +68,14 @@ span.writing[lang="ar"] { line-height: 1; }
 /* ---------------------------------------------------------------- the first page: a street */
 
 .street { min-height: 100vh; min-height: 100dvh; background: var(--night); display: flex; flex-direction: column; }
-.street, .front, .sign, .strip {
+.street, .front, .sign, .strip, .board {
   --night: #24357c; --night-low: #5a6cc0; --night-ink: #ffffff;
   --k-ground: #2a315c; --k-far: #1a2660; --k-pole: #131b47; --k-glow: 0.32; --k-star: 0.4; --k-frame: #35406f; --k-spill: 0.42;
   --d-stone: #ecdcb8; --d-stone-b: #dcc08f; --d-stone-c: #e2cda0; --d-stone-light: #f6ecd3; --d-basalt: #55504c; --d-joint: #c3a673; --d-in: #4a3222;
   --d-warm: 0.38; --d-ground: #6d6963; --d-ground-line: #58544f; --d-lamp: #cfe6e2; --d-lamp-glow: 0; --d-leaf: #3f7d3a; --d-white: #fffdf6;
 }
 @media (prefers-color-scheme: dark) {
-  .street, .front, .sign, .strip {
+  .street, .front, .sign, .strip, .board {
     --night: #070b24; --night-low: #1c2a66;
     --k-ground: #12173a; --k-far: #0a1033; --k-pole: #03061a; --k-glow: 0.3; --k-star: 0.95; --k-frame: #27315f; --k-spill: 0.5;
     --d-stone: #6f6250; --d-stone-b: #5d5040; --d-stone-c: #665847; --d-stone-light: #8d7d64; --d-basalt: #2a2725; --d-joint: #493e31; --d-in: #3a2416;
@@ -151,20 +151,44 @@ span.writing[lang="ar"] { line-height: 1; }
 .button.main { background: var(--accent); color: var(--on-accent); min-height: 3.5rem; font-size: 1.1875rem; }
 .button.quiet { border-color: transparent; min-height: 2.75rem; padding: 0.375rem 0.5rem; font-size: 1rem; }
 .panel { min-width: 0; background: var(--card); border-radius: 1.25rem; padding: var(--room); }
+/* Two buttons next to each other, and under each other when the words are too long for that. */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.5rem; }
+
+/* The drawing of a conversation. Wide, it shows the middle of it. In a list it shows all of it. */
+.picture { overflow: hidden; aspect-ratio: 2.6; }
+.picture svg { display: block; width: 100%; height: 100%; }
 
 /* ---------------------------------------------------------------- the page of a language */
 
-.language-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
+.language-screen, .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
 .place-top { position: relative; margin: 0 calc(-1 * max(var(--edges), env(safe-area-inset-right))) 0 calc(-1 * max(var(--edges), env(safe-area-inset-left))); padding-top: env(safe-area-inset-top); background: var(--edge); }
 .sign { display: block; width: 100%; height: auto; }
 [data-place="japanese"] .sign { background: linear-gradient(var(--night), var(--night-low)); }
 .place-top .back { position: absolute; left: 0.5rem; top: calc(env(safe-area-inset-top) + 0.5rem); margin: 0; background: var(--card); }
 .place-name p { color: var(--soft); margin-top: 0.25rem; }
-.scenes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .scene-panel p { margin: 0.375rem 0 1.125rem; }
+.scene-panel .picture { margin: calc(-1 * var(--room)) calc(-1 * var(--room)) 1rem; border-radius: 1.25rem 1.25rem 0 0; }
+.scenes { padding-bottom: 0.375rem; }
+.scenes h2 { margin-bottom: 0.375rem; }
+.scene-row + .scene-row { border-top: 1.5px solid var(--line); }
+.scene-row .two { padding-bottom: 0.875rem; }
+.scene-row .button { min-height: 2.75rem; font-size: 1rem; }
+.scene-go { display: flex; align-items: center; gap: 0.875rem; min-height: 4rem; padding: 0.625rem 0; color: var(--ink); font-weight: 400; text-decoration: none; }
+.scene-go .picture { flex: none; width: 5.5rem; aspect-ratio: 4 / 3; border-radius: 0.75rem; }
+.scene-go > span { flex: 1; min-width: 0; line-height: 1.35; }
+.scene-go b, .scene-go span span { display: block; }
+.scene-go b { font-size: 1.0625rem; }
+.scene-go span span { color: var(--soft); font-size: 0.9375rem; }
+.group-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 0.5rem; margin: 0.875rem 0 1rem; }
+.group-tiles li { display: grid; }
+.group-tile { display: flex; flex-direction: column; gap: 0.25rem; min-height: 4.25rem; padding: 0.625rem 0.75rem; border-radius: 0.875rem; background: var(--page); color: var(--ink); font-size: 0.9375rem; line-height: 1.25; font-weight: 600; text-decoration: none; }
+.group-tile .writing, .group-tile .writing[lang="ar"] { font-size: 1.25rem; line-height: 1.4; font-weight: 500; text-align: left; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr)); gap: min(0.5rem, 1.6vw); margin: 0.875rem 0 1rem; }
-.tile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 5.25rem; padding: 0.625rem 0.25rem 0.5rem; border-radius: 0.875rem; background: var(--page); color: var(--ink); text-decoration: none; font-weight: 600; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 5.25rem; padding: 0.625rem 0.25rem 0.5rem; border-radius: 0.875rem; background: var(--page); color: var(--ink); text-decoration: none; font-weight: 600; text-align: center; }
+.tile { position: relative; }
 .tile .writing { font-size: 1.875rem; line-height: 1.3; }
+.tile .small-twin { margin-left: 0.125rem; color: var(--soft); font-size: 1rem; }
+.strange { color: var(--sound); text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.17em; }
 .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 4rem; padding: 0.75rem var(--room); border: 0; border-radius: 1.25rem; background: var(--card); color: var(--ink); font-weight: 400; text-align: left; text-decoration: none; cursor: pointer; }
 .row b, .row > span > span { display: block; }
@@ -195,9 +219,29 @@ p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
 .spellings dd { min-width: 0; }
 .aside { margin-top: 0.625rem; font-size: 1rem; line-height: 1.45; }
 
+/* Words in a small list: the ones that fit into a line, and the numbers. */
+.words li, .numbers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; padding: 0.625rem 0; }
+.words li + li, .numbers li + li { border-top: 1.5px solid var(--line); }
+.word-parts { min-width: 0; }
+.word-parts .say { font-size: min(1.375rem, 12vw); line-height: 1.5; }
+.word-parts .means { font-size: 1.0625rem; }
+.written { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+.written .writing, .written .writing[lang="ar"] { font-size: 1.25rem; line-height: 1.6; }
+.written .simple { color: var(--soft); font-size: 1rem; }
+.listening.small { display: contents; }
+.listening.small .listen { width: 2.75rem; padding: 0; justify-content: center; }
+.listening.small .problem { grid-column: 1 / -1; }
+.swaps { margin-top: 0.625rem; }
+.swaps summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: var(--accent); font-weight: 700; cursor: pointer; list-style: none; }
+.swaps summary::-webkit-details-marker { display: none; }
+.swaps summary::before { content: "+"; display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border: 2px solid currentColor; border-radius: 0.4375rem; line-height: 1; }
+.swaps[open] summary::before { content: ""; background: linear-gradient(currentColor, currentColor) center / 0.625rem 2px no-repeat; }
+.swaps[open] { margin-bottom: -0.375rem; }
+
 /* ---------------------------------------------------------------- a scene */
 
 .scene-screen { padding-bottom: 0; display: flex; flex-direction: column; }
+.scene-top .picture { margin: -1rem calc(-1 * var(--edges)) 0.875rem; }
 .scene-title p { color: var(--soft); margin-top: 0.25rem; line-height: 1.4; }
 .people { display: grid; gap: 0.375rem; margin-top: 0.75rem; }
 .people-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.125rem 0.75rem; }
@@ -245,8 +289,58 @@ p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
 .finish .button.main { background: var(--on-accent); color: var(--accent); }
 .finish :focus-visible { outline-color: var(--on-accent); }
 
+/* ---------------------------------------------------------------- practice: a small stage */
+
+.who-talks .people { margin: 0; padding: 0 1.125rem 1rem; }
+.who-talks .switch { background: var(--page); }
+.who-talks .people-row legend { flex-basis: 100%; }
+
+/* One thing at a time, and large. What was said before stands above it, small. */
+.practice-screen .lines { gap: 0.5rem; }
+.past .card { padding: 0.375rem 0.875rem 0.625rem; border-radius: 1rem; }
+.past .say { font-size: 1.1875rem; line-height: 1.6; }
+.past .means { margin: 0; color: var(--soft); font-size: 1rem; font-weight: 400; }
+.stage { margin: 1rem 0 1.5rem; }
+.stage.new { animation: arrive 260ms ease-out; }
+.stage .who { letter-spacing: 0; font-weight: 700; }
+.stage.line .card { padding: 1rem min(1.25rem, 5vw) 1.375rem; border-radius: 1.5rem; }
+.stage.them .card { border-bottom-left-radius: 0.25rem; }
+.stage.you .card { border-bottom-right-radius: 0.25rem; }
+.stage.line > .card > .say { font-size: min(clamp(2rem, 1.4rem + 3vw, 2.75rem), 14vw); }
+.stage .card > div > .button.quiet { width: auto; margin: 0.5rem 0 -0.5rem -0.5rem; }
+.stage .uncovered { margin-top: 0.625rem; }
+/* Your turn: the bubble is there and it is still empty. The words fill it when they are shown. */
+.stage .card.empty { background: transparent; border: 2.5px dashed var(--accent); }
+.to-say { margin-top: 0.25rem; font-size: min(1.75rem, 11vw); line-height: 1.25; font-weight: 750; letter-spacing: -0.01em; text-wrap: balance; }
+.picks { display: grid; gap: 0.625rem; margin-top: 0.75rem; }
+.picks .button { flex-direction: column; align-items: flex-start; min-height: 4rem; background: var(--card); text-align: left; }
+.picks .button span { font-weight: 400; color: var(--ink); }
+.picks .button span:first-child { font-weight: 700; color: var(--accent); }
+.practice-screen .finish { margin: 0; }
+.left ul:not(.tiles) { margin: 0.75rem 0 1.25rem; }
+.left ul:not(.tiles) li { padding: 0.625rem 0; border-top: 1.5px solid var(--line); }
+.left ul:not(.tiles) .say { font-size: min(1.5rem, 12vw); }
+.left p { margin-top: 0.375rem; }
+
+/* A letter stands on the sign of the shop. */
+.letter-stage { display: grid; justify-items: center; gap: 1rem; }
+.letter-stage > .left { width: 100%; }
+.letter-stage > .to-say { text-align: center; }
+.board { position: relative; display: grid; place-items: center; width: 2.15em; aspect-ratio: 1; font-size: min(7rem, 33vw); }
+.letter-stage.shown { gap: 0.625rem; }
+.letter-stage.shown .board { font-size: min(4.75rem, 24vw); }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board .writing, .board .writing[lang="ar"] { position: relative; font-size: 1em; line-height: 1; font-weight: 600; color: #24357c; }
+.board .writing[lang="ja"] { margin-bottom: 8%; }
+.board .writing[lang="ar"] { color: #1f4fb0; padding-bottom: 0.12em; }
+.answer-parts { width: 100%; text-align: center; }
+.answer-parts .twin { justify-content: center; margin-top: 0.5rem; }
+.answer-parts .word-example { margin-top: 0.875rem; text-align: left; }
+
+/* ---------------------------------------------------------------- the bar at the bottom */
+
 .bar { position: sticky; bottom: 0; z-index: 1; margin: auto calc(-1 * var(--edges)) 0; padding: 0.75rem var(--edges) calc(env(safe-area-inset-bottom) + 0.375rem); background: var(--page); }
-.lines + .bar, .finish + .only-read + .bar { margin-top: auto; }
+.lines + .bar, .finish + .only-read + .bar, .stage + .bar { margin-top: auto; }
 .bar::before { content: ""; position: absolute; inset: -1.25rem 0 100%; background: linear-gradient(transparent, var(--page)); pointer-events: none; }
 .bar-more { display: flex; gap: 0.5rem; margin-top: 0.125rem; }
 /* Very little room, because the screen is low or the text is big: the bar gives the page its place back. */
@@ -257,6 +351,22 @@ p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
 .letter-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.25rem; }
 .letter { scroll-margin-top: 1rem; }
 .letter > h2, .sheet-top h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.letter.small > h2 { gap: 0.5rem; }
+.letter.small .big-letter { min-width: 4.5rem; min-height: 4.5rem; font-size: 2.75rem; }
+.letter.small .second { min-width: 3.25rem; min-height: 3.25rem; align-self: end; font-size: 1.75rem; color: var(--soft); }
+.letter.small .names { margin-left: 0.375rem; }
+.small-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 0.75rem; margin-top: 0.75rem; }
+.letter-group h2 a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; margin-top: -0.5rem; color: var(--ink); font-weight: inherit; text-decoration: none; }
+.letter-group > p { color: var(--soft); }
+.letter-group .tiles, .left .tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 3.1rem), 1fr)); margin-bottom: 0; }
+.letter-group .tiles.wide, .left .tiles.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.25rem), 1fr)); }
+.legend { margin-top: 0.625rem; }
+.legend + .button { margin-top: 1rem; }
+.making { margin-top: 1rem; }
+.making h2 { font-size: 1.0625rem; }
+.making ol + h2 { margin-top: 1rem; }
+.look { margin-top: 0.25rem; }
+.onward { display: grid; gap: 0.5rem; margin-top: 1.25rem; }
 .big-letter { display: grid; place-items: center; flex: none; min-width: 5.5rem; min-height: 5.5rem; padding: 0.25rem; border-radius: 1rem; background: var(--page); font-size: 3.5rem; font-weight: 500; }
 .big-letter[lang="ar"], span.big-letter.writing[lang="ar"] { line-height: 1.2; padding-bottom: 0.625rem; }
 .names { display: grid; flex: 1 1 7rem; min-width: 0; }
@@ -286,6 +396,17 @@ p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
 .close { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; padding: 0 0.875rem 0 0.625rem; margin-left: auto; align-self: flex-end; border: 1.5px solid var(--line); border-radius: 99px; background: none; font-weight: 650; cursor: pointer; }
 @media (min-width: 44rem) { .sheet { margin: auto; border-radius: 1.5rem; } }
 
+/* ---------------------------------------------------------------- numbers */
+
+.numbers { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+/* In one row, and with very large text the word goes under the figure. */
+.numbers li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.625rem; padding: 0.375rem 0; }
+.numbers li > div { flex: 1 1 3.5rem; min-width: 0; }
+.figure { flex: none; width: 3.5rem; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.number-sign, .number-sign.writing[lang="ar"] { flex: none; width: 3.75rem; display: grid; place-items: center; min-height: 3rem; padding: 0.25rem; border-radius: 0.75rem; background: var(--page); font-size: 1.625rem; line-height: 1.2; }
+.tips li + li { margin-top: 0.625rem; }
+.tips h2 { margin-bottom: 0.5rem; }
+
 /* ---------------------------------------------------------------- sound check */
 
 .screen:not(.language-screen) > .panel { margin-top: 1rem; }
@@ -312,6 +433,8 @@ p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
 
 /* Wider than the column of text: what ran from edge to edge now ends with the column. */
 @media (min-width: 46rem) {
+  .scene-top:has(.picture) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+  .scene-top .picture { margin: 0; aspect-ratio: 4 / 3; border-radius: 1.25rem; }
   .top { margin-left: 0; margin-right: 0; }
   .top-row { padding-left: 0; padding-right: 0; }
   .place-top { margin: 1rem 0 0; border-radius: 1.25rem; overflow: hidden; }
@@ -332,12 +455,9 @@ p.writing[lang="ja"] { line-height: 1.5; margin-top: 0.5rem; }
   .front-name { font-size: 1.625rem; }
   :root { --edges: 1.5rem; }
   .scene-screen { --side: 5rem; }
-  .language-screen { max-width: 68rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; grid-template-rows: auto auto auto 1fr; padding-top: 1.5rem; }
-  .language-screen > .place-top { grid-column: 1; grid-row: 1; margin: 0; }
-  .language-screen > .place-name { grid-column: 1; grid-row: 2; }
-  .language-screen > .scenes { grid-column: 1; grid-row: 3; }
-  .language-screen > .letters-panel { grid-column: 2; grid-row: 1 / 3; margin: 0; }
-  .language-screen > .rows { grid-column: 2; grid-row: 3; align-content: start; }
+  .language-screen { max-width: 68rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; padding-top: 1.5rem; }
+  .language-screen .place-top { margin: 0; }
+  .letter-list:has(.small) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------------------------------------------------------------- less motion, for people who asked for it */

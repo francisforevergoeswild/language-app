@@ -1,10 +1,14 @@
 // Starts the app and shows the screen that the address asks for.
 
 import { LANGUAGES } from "./languages.js";
-import { readRoute, to } from "./route.js";
+import { above, readRoute } from "./route.js";
+import { group } from "./screens/group.js";
 import { home } from "./screens/home.js";
 import { language } from "./screens/language.js";
 import { letters } from "./screens/letters.js";
+import { numbers } from "./screens/numbers.js";
+import { practice } from "./screens/practice.js";
+import { round } from "./screens/round.js";
 import { scene } from "./screens/scene.js";
 import { sound } from "./screens/sound.js";
 import { closeSheets, openCard, openStuck, refreshSheets } from "./sheets.js";
@@ -13,7 +17,7 @@ import { createStore } from "./store.js";
 import { APP_NAME } from "./texts.js";
 import { dropGlide } from "./ui.js";
 
-const SCREENS = { home, language, letters, scene, sound };
+const SCREENS = { group, home, language, letters, numbers, practice, round, scene, sound };
 const root = document.getElementById("app");
 const store = createStore(() => window.localStorage);
 
@@ -28,9 +32,8 @@ const app = {
   // One step back, or up to the page above when the app was opened right here.
   back() {
     if (trail.length > 1) return history.back();
-    const { screen: name, language: one } = readRoute(location.hash, LANGUAGES);
     trail.length = 0;
-    location.replace(name === "language" || !one ? to.home() : to.language(one));
+    location.replace(above(readRoute(location.hash, LANGUAGES)));
   },
   setPeople(which, value) {
     store.remember("people", { [which]: value });

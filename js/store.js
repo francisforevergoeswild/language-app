@@ -9,6 +9,9 @@ const FRESH = {
   voices: {}, // per language: the address of the voice the learner picked
   places: {}, // per scene: how many lines are open, and which answers were picked
   finished: {}, // scenes that were read to the end
+  practiced: {}, // scenes the learner said to the end, every line of them
+  letters: {}, // per language and alphabet: when a letter was practiced, and whether it was "Not yet"
+  alphabet: {}, // per language: which alphabet to practice
   seenHowTo: {}, // per language: "How to read this" was open once
 };
 
@@ -53,6 +56,11 @@ export function createStore(open) {
         open: Number.isInteger(lines) ? Math.min(Math.max(lines, 1), all) : 1,
         picks: isGroup(picks) ? picks : {},
       };
+    },
+    // What is known about the letters of one alphabet, by the id of the letter.
+    lettersIn(key) {
+      const kept = isGroup(state.letters[key]) ? state.letters[key] : {};
+      return Object.fromEntries(Object.entries(kept).filter(([, one]) => isGroup(one)));
     },
   };
 }

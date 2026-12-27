@@ -1,14 +1,15 @@
 // A conversation that unfolds one line at a time.
 
 import { changesWithPeople } from "../languages.js";
-import { lineParts, peopleChoice, soundNote, topBar } from "../parts.js";
+import { lineParts, peopleChoice, picture, soundNote, topBar } from "../parts.js";
+import { keyOf, sceneAfter, standOf } from "../progress.js";
 import { to } from "../route.js";
 import { T } from "../texts.js";
-import { button, el, glideBy, heading, link, present, sentence } from "../ui.js";
+import { bringIntoSight, button, el, heading, link, present, sentence } from "../ui.js";
 
 export function scene(app, { language, scene: one }) {
   const { store } = app;
-  const key = `${language.id}/${one.id}`;
+  const key = keyOf(language, one);
   const all = one.lines.length;
   let { open, picks } = store.placeIn(key, all);
   const keep = () => store.remember("places", { [key]: { open, picks } });
@@ -18,7 +19,7 @@ export function scene(app, { language, scene: one }) {
   const items = [];
   const fill = (i) => items[i].replaceChildren(...present(lineParts(app, language, one.lines[i], {
     name: `answer-${i}`,
-    picked: picks[i],
+    picked: one.lines[i].choices?.[picks[i]] ? picks[i] : undefined, // the lessons may have changed since then
     onPick: (choice) => {
       picks = { ...picks, [i]: choice };
       keep();
@@ -34,11 +35,13 @@ export function scene(app, { language, scene: one }) {
 
   // -------------------------------------------------------------- the end
 
+  const after = sceneAfter(language, one, (scene) => !standOf(store, language, scene).read);
   const end = el("section", { className: "finish" },
     el("h2", {}, T.scene.done),
     el("p", {}, T.scene.canNow(one.goal)),
     el("div", { className: "finish-buttons" },
-      link(T.language.learnLetters, to.letters(language), { kind: "main" }),
+      link(T.practice.sayIt, to.practice(language, one), { kind: "main" }),
+      after ? link(T.scene.nextScene, to.scene(language, after)) : link(T.round.title, to.round(language)),
       button(T.scene.again, startAgain)));
 
   function startAgain() {
@@ -62,7 +65,7 @@ export function scene(app, { language, scene: one }) {
     keep();
     add(true);
     show();
-    bringIntoSight(items.at(-1));
+    bringIntoSight(items.at(-1), bar);
     const line = one.lines[open - 1];
     told.textContent = `${T.scene.where(open, all)}. ${line.who === "them" ? T.scene.hear : T.scene.say}: ${line.means ?? T.scene.answers}`;
     if (open === all) items.at(-1).focus({ preventScroll: true }); // the button is gone now
@@ -85,15 +88,6 @@ export function scene(app, { language, scene: one }) {
     showAll.hidden = finished;
     end.hidden = !finished;
     if (finished && !store.state.finished[key]) store.remember("finished", { [key]: true });
-  }
-
-  // Scrolls just far enough that the whole line stands above the bar. A line that is taller than the
-  // screen starts at the top.
-  function bringIntoSight(item) {
-    const { top, bottom } = item.getBoundingClientRect();
-    const floor = getComputedStyle(bar).position === "sticky" ? window.innerHeight - bar.offsetHeight : window.innerHeight;
-    const far = Math.min(bottom + 16 - floor, top - 16);
-    if (far > 0) glideBy(far);
   }
 
   // -------------------------------------------------------------- the page
@@ -127,7 +121,7 @@ export function scene(app, { language, scene: one }) {
     },
     node: el("div", { className: "screen scene-screen" },
       topBar(app, language, where),
-      el("div", { className: "scene-title" }, title, el("p", {}, one.goal)),
+      el("div", { className: "scene-top" }, picture(language, one), el("div", { className: "scene-title" }, title, el("p", {}, one.goal))),
       people?.node, howTo, note, list, end, told, bar),
   };
 }

@@ -1,6 +1,7 @@
 // Which voices this phone has for the language, how they sound, and whether they may read.
 
-import { scenesOf } from "../languages.js";
+import { linesOf, versionsOf } from "../languages.js";
+import { meansOf } from "../line.js";
 import { playButtons, pronunciation, topBar } from "../parts.js";
 import { placeOf } from "../sound.js";
 import { T } from "../texts.js";
@@ -9,10 +10,9 @@ import { el, heading, present } from "../ui.js";
 // The sample is a line of the lessons. So the app can show what it should sound like.
 function lineOfSample(language) {
   const { sample } = language.voice;
-  for (const line of [...scenesOf(language).flatMap((scene) => scene.lines), ...language.stuck]) {
-    for (const version of [line.both, line.man, line.woman, ...(line.choices ?? [])]) {
-      if (version && [version.speak, version.jp, version.ar].includes(sample)) return { say: version.say, means: version.means ?? line.means };
-    }
+  for (const line of linesOf(language)) {
+    const version = versionsOf(line).find((one) => [one.speak, one.jp, one.ar].includes(sample));
+    if (version) return { say: version.say, means: meansOf(line, version) };
   }
   return null;
 }
@@ -41,7 +41,7 @@ export function sound(app, { language }) {
         const place = placeOf(one);
         return { one, input, node: el("li", {},
           el("label", {}, input, el("span", {}, el("b", {}, one.name), place && el("span", {}, place))),
-          playButtons((options) => voices.sample(language, one, options), voices.stop, one.name, online)) };
+          playButtons((options) => voices.sample(language, one, options), voices.stop, one.name, { online })) };
       });
       list.replaceChildren(...rows.map((row) => row.node));
       missing.replaceChildren(...present(voice ? [] : why === "looking" ? [el("p", {}, T.sound.looking)]

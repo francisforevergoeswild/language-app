@@ -4,11 +4,12 @@
 const HOME = new URL("./", self.location).href;
 const SHELL = "language-app-shell";
 const FILES = [
-  "./", "style.css", "manifest.webmanifest", "icons/icon-192.png",
-  "js/main.js", "js/fronts.js", "js/languages.js", "js/line.js", "js/parts.js", "js/route.js", "js/sheets.js", "js/sound.js",
-  "js/store.js", "js/texts.js", "js/ui.js",
+  "./", "style.css", "pictures.css", "manifest.webmanifest", "icons/icon-192.png",
+  "js/main.js", "js/fronts.js", "js/languages.js", "js/line.js", "js/parts.js", "js/pictures.js", "js/progress.js", "js/route.js",
+  "js/sheets.js", "js/sound.js", "js/store.js", "js/texts.js", "js/ui.js",
   "js/content/arabic.js", "js/content/japanese.js",
-  "js/screens/home.js", "js/screens/language.js", "js/screens/letters.js", "js/screens/scene.js", "js/screens/sound.js",
+  "js/screens/group.js", "js/screens/home.js", "js/screens/language.js", "js/screens/letters.js", "js/screens/numbers.js",
+  "js/screens/practice.js", "js/screens/round.js", "js/screens/scene.js", "js/screens/sound.js",
 ];
 
 self.addEventListener("install", (event) => {
