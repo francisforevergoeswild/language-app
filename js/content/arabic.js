@@ -462,10 +462,10 @@ export default {
         },
         {
           who: "them",
-          man: { ar: "إي، تفضل. لوين؟", speak: "إِي، تْفَضَّلْ. لَوِينْ؟", say: "EE, TFA{D|daad}-{d|daad}al. la-WAYN?" },
-          woman: { ar: "إي، تفضلي. لوين؟", speak: "إِي، تْفَضَّلِي. لَوِينْ؟", say: "EE, TFA{D|daad}-{d|daad}a-lee. la-WAYN?" },
+          man: { ar: "إي، تفضل. لوين؟", speak: "إِي، تْفَضَّلْ. لَوِينْ؟", say: "AY, TFA{D|daad}-{d|daad}al. la-WAYN?" },
+          woman: { ar: "إي، تفضلي. لوين؟", speak: "إِي، تْفَضَّلِي. لَوِينْ؟", say: "AY, TFA{D|daad}-{d|daad}a-lee. la-WAYN?" },
           means: "Yes, get in. Where to?",
-          tip: "EE is the everyday yes.",
+          tip: "AY is the everyday yes.",
         },
         {
           who: "you",
@@ -754,7 +754,7 @@ export default {
         },
         {
           who: "them",
-          both: { ar: "إي، ليش؟", speak: "إِي، لِيشْ؟", say: "EE, LAYSH?" },
+          both: { ar: "إي، ليش؟", speak: "إِي، لِيشْ؟", say: "AY, LAYSH?" },
           means: "Yes, why?",
         },
         {
@@ -853,7 +853,7 @@ export default {
         {
           who: "you",
           choices: [
-            { label: "Yes", ar: "إي، شوي", speak: "إِي، شْوَيّ", say: "EE, SHWY", means: "Yes, a little." },
+            { label: "Yes", ar: "إي، شوي", speak: "إِي، شْوَيّ", say: "AY, SHWY", means: "Yes, a little." },
             { label: "No", ar: "لا، ما في", speak: "لَا، مَا فِي", say: "LA, MAA fee", means: "No, I don't." },
           ],
           tip: "MAA fee means there isn't any. You also hear it in shops, when something is sold out.",
@@ -868,7 +868,7 @@ export default {
           who: "you",
           choices: [
             { label: "No", ar: "لا، ما عندي", speak: "لَا، مَا عَنْدِي", say: "LA, ma {A|ain}N-dee", means: "No, I'm not." },
-            { label: "Yes", ar: "إي، من البنسلين", speak: "إِي، مِنْ الْبِنِسِلِينْ", say: "EE, min il bi-ni-si-LEEN", means: "Yes, to penicillin." },
+            { label: "Yes", ar: "إي، من البنسلين", speak: "إِي، مِنْ الْبِنِسِلِينْ", say: "AY, min il bi-ni-si-LEEN", means: "Yes, to penicillin." },
           ],
           tip: "Have a real allergy? Learn its Arabic name before you travel, and carry it in writing.",
         },
